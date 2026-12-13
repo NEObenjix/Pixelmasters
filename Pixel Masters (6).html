@@ -1,0 +1,1621 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pixel Masters</title>
+<meta name="claude:search" content="Jeu de cartes à collectionner sur les jeux vidéo, dans l’esprit de WikiMasters. On ouvre des boosters de cinq cartes, on complète sa collection et on affronte un robot dans un duel de quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e6efe9;--ink:#10231c;--card:#fff;--fond:linear-gradient(165deg,#bfe9d6,#c4d6ff 55%,#e3c9f7);--etoile:#2f7de066}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f241d;--ink:#eafff4;--card:#19372c;--fond:linear-gradient(165deg,#0b1b3a,#2a1450 55%,#0f4a39);--etoile:#ffffffbb}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f241d;--ink:#eafff4;--card:#19372c;--fond:linear-gradient(165deg,#0b1b3a,#2a1450 55%,#0f4a39);--etoile:#ffffffbb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px "Chakra Petch",system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:18px 16px 40px}
+h1{margin:0 0 12px;font-size:30px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:10px 14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--ink)}
+nav button{flex:1;padding:6px 0;font-size:12px}
+#view{padding-bottom:24px}
+input,select{font:inherit;width:100%;padding:10px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.row{background:var(--card);border-radius:10px;padding:10px;margin-top:10px}
+.row button{margin:6px 6px 0 0}
+nav [aria-pressed=true],.main{background:var(--ink);color:var(--bg);font-weight:700}
+.main{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.c{background:var(--card);border:4px solid var(--r);border-radius:12px;padding:10px;min-height:130px;animation:in .4s both}
+.c b{display:block;font-size:17px;margin-bottom:6px}
+.c small{display:block}
+.c .d{margin-top:6px;font-size:12px;line-height:1.4;font-family:system-ui,sans-serif}
+.c{position:relative;overflow:hidden;box-shadow:0 5px 14px #0004,inset 0 0 0 1px #fff6}
+.c:not(.l){background:linear-gradient(180deg,color-mix(in srgb,var(--r) 28%,var(--card)),var(--card) 65%)}
+.c.l::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fffc 50%,transparent 60%) 200% 0/250% 100%;animation:shine 3s infinite}
+@keyframes shine{to{background-position:-100% 0}}
+.c svg.art{height:auto;aspect-ratio:48/28;border:2px solid var(--r)}
+#one .c svg.art{height:auto}
+h1{background:linear-gradient(90deg,#0f9f6e,#2f7de0,#a24ee0);-webkit-background-clip:text;background-clip:text;color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(2px 2px at 24px 34px,var(--etoile),transparent),radial-gradient(1.5px 1.5px at 96px 88px,var(--etoile),transparent),radial-gradient(2.5px 2.5px at 160px 18px,#ffd84acc,transparent),radial-gradient(1.5px 1.5px at 60px 150px,var(--etoile),transparent),var(--fond);background-size:190px 170px,190px 170px,190px 170px,190px 170px,cover}
+@media(prefers-reduced-motion:reduce){.c.l::after{animation:none;display:none}}
+.c em{display:block;margin-top:8px;font-style:normal;font-weight:700}
+.c.l{background:linear-gradient(135deg,#ffe27a,#ff9ecb,#8ee6ff);color:#10231c}
+@keyframes in{from{transform:rotateY(90deg)}}
+#quiz button{display:block;width:100%;margin-top:8px}
+.pack{width:170px;height:250px;margin:20px auto;border-radius:10px;border-top:14px dashed #fff;background:linear-gradient(135deg,#0f7a55,#2f7de0,#a24ee0);animation:shake .9s}
+.pack.tear{animation:tear .45s forwards}
+@keyframes shake{20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg) scale(1.08)}}
+@keyframes tear{50%{transform:scale(1.3);filter:brightness(2.5)}to{transform:scale(0);opacity:0}}
+.grid .c.l{animation:in .6s both,glow 1.2s 3 alternate}
+svg.art{display:block;width:100%;height:64px;border-radius:6px;margin-bottom:6px;shape-rendering:crispEdges}
+#one{max-width:260px;margin:auto}
+#one .c{animation-delay:0s!important;margin-bottom:12px;text-align:center}
+#one svg.art{height:180px}
+@keyframes glow{to{box-shadow:0 0 24px 6px #ffc832}}
+@media(prefers-reduced-motion:reduce){.c,.grid .c.l,.pack{animation-duration:.01s}}
+/* menus façon jeu vidéo */
+button{border-radius:6px;box-shadow:0 4px 0 var(--ink);font-weight:700}
+button:active{transform:translateY(4px);box-shadow:none}
+button:disabled{opacity:.6}
+button:focus-visible{outline:3px solid #f0a010;outline-offset:2px}
+#coins{display:inline-block;background:#10231c;color:#ffd84a;border:2px solid #ffd84a;border-radius:6px;padding:4px 12px;margin-top:0}
+nav{background:#10231c;border-top:4px solid #ffd84a;gap:5px;padding-top:8px}
+nav button{background:#1f4334;color:#eafff4;border-color:#4d8a72;box-shadow:0 3px 0 #000;font-size:11px}
+nav [aria-pressed=true]{background:#ffd84a;color:#10231c;border-color:#fff;transform:translateY(-6px)}
+#menu{position:fixed;inset:0;z-index:20;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:calc(32px + env(safe-area-inset-top,0px)) 28px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0b1b3a,#3b1d63 60%,#0f4a39);color:#fff;text-align:center}
+#menu[hidden]{display:none}
+#menu h2{margin:auto 0 12px;font-size:44px;line-height:1;color:#ffd84a;text-shadow:4px 4px 0 #a24ee0,8px 8px 0 #000}
+#menu button{width:100%;max-width:320px;margin:0 auto;flex:none;background:#10231c;color:#fff;border-color:#fff;box-shadow:0 4px 0 #000;font-size:18px;text-align:left}
+#menu button:hover,#menu button:focus-visible{background:#ffd84a;color:#10231c}
+#menu button:hover::before,#menu button:focus-visible::before{content:"▶ "}
+#menu button:last-child{margin-bottom:auto}
+.arene{background:linear-gradient(#2a1450,#0f241d);color:#fff;border:3px solid #ffd84a;border-radius:12px;text-align:center;padding:0 10px}
+.mob{width:110px;height:110px;filter:drop-shadow(0 6px 0 #0008);animation:flotte 1.6s ease-in-out infinite alternate}
+@keyframes flotte{to{transform:translateY(-8px)}}
+.ico{display:block;width:40px;height:40px;margin:0 auto 4px}
+.tc svg.art{width:100%;height:auto;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.mob{animation:none}}
+.arene h2{margin:4px 0}
+.intent{font-weight:700;color:#ffd84a}
+progress{width:100%;height:14px;accent-color:#e0364f}
+.main-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tc{position:relative;min-height:120px;padding:20px 5px 8px;font-size:12px;border-width:3px}
+.tc i{position:absolute;top:3px;left:5px;font-style:normal;color:#f0a010;font-size:15px}
+.tc b,.tc span{display:block}
+.tc span{margin-top:6px;font-weight:500}
+.hand{display:flex;justify-content:center;align-items:flex-end;padding:34px 8px 30px}
+.hand .tc{flex:none;width:104px;min-height:158px;transform:translateY(var(--y)) rotate(var(--a));transform-origin:50% 100%;transition:transform .15s;box-shadow:-4px 4px 10px #0007}
+.hand .tc.sel{transform:translateY(-30px) scale(1.12);z-index:30!important;border-color:#f0a010}
+.hand .tc.off{filter:grayscale(1)}
+.hand .tc:active{box-shadow:none}
+.tc .ico{width:100%;height:auto}
+.arene .mob{width:150px;height:150px}
+.arene{position:relative;overflow:hidden}
+.degat{position:absolute;left:0;right:0;top:35%;font-size:44px;font-weight:700;color:#fff;text-shadow:3px 3px 0 #d71f55;pointer-events:none;animation:monte .65s forwards}
+@keyframes monte{from{transform:translateY(20px) scale(.6)}to{transform:translateY(-40px) scale(1.2);opacity:.2}}
+.slash{position:absolute;left:10%;top:45%;width:80%;height:8px;border-radius:8px;background:#fff;box-shadow:0 0 14px 5px #ffd84a;pointer-events:none;animation:taille .35s forwards}
+@keyframes taille{from{transform:rotate(-35deg) scaleX(0)}60%{transform:rotate(-35deg) scaleX(1)}to{transform:rotate(-35deg) scaleX(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.degat,.slash{animation:none}}
+.duo{display:flex;justify-content:space-around;align-items:flex-end}
+.arene .hero{width:120px;height:144px}
+.arene .duo .mob{width:130px;height:130px}
+.aura{animation:flotte 1s infinite alternate}
+.fx{position:absolute;left:calc(50% - 16px);top:42%;font-size:32px;line-height:1;pointer-events:none;z-index:5}
+.perso{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.aura{animation:none}}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.badges span{background:#10231c;color:#ffd84a;border:2px solid #ffd84a;border-radius:20px;padding:3px 10px;font-size:13px}
+.tc{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bulle{position:fixed;left:16px;right:16px;top:calc(20px + env(safe-area-inset-top,0px));z-index:25;background:#10231c;color:#fff;border:3px solid #ffd84a;border-radius:12px;padding:14px;font-size:16px;line-height:1.5;pointer-events:none}
+/* écran de combat compact, main au-dessus de la barre */
+nav{z-index:10}
+#view{overflow-x:clip}
+.hand .tc.sel{z-index:8!important}
+body:has(.hand) h1{display:none}
+body:has(.hand) .arene{padding-bottom:6px}
+body:has(.hand) .arene p{margin:4px 0}
+body:has(.hand) .arene .hero{width:90px;height:108px}
+body:has(.hand) .arene .duo .mob{width:100px;height:100px}
+body:has(.hand) #view p{margin:6px 0}
+.hand{padding:30px 8px 24px}
+.hand .tc{min-height:146px}
+nav button{min-width:0;font-size:10px}
+.scene{border:3px solid #ffd84a;border-radius:14px;text-align:center;color:#fff;padding-top:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+.scene .hero{width:150px;height:189px}
+.scene p{margin:0 0 6px;font-weight:700}
+#hn{margin-top:12px}
+#hasard{width:100%;margin-top:10px}
+.rayons{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 8px}
+.rayons button{flex:none}
+.rayons [aria-pressed=true]{background:#ffd84a;color:#10231c}
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.choix button{padding:6px 4px;font-size:12px;min-width:0}
+.choix [aria-pressed=true]{border-color:#f0a010;background:color-mix(in srgb,#f0a010 30%,var(--card))}
+.choix .hero,.choix .pastille{display:block;width:100%;height:96px;border-radius:6px}
+.choix i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.choix em{display:block;font-style:normal;color:#b56b00}
+.compa{animation:flotte 1.4s ease-in-out infinite alternate}
+.choix .compa{animation:none}
+@media(prefers-reduced-motion:reduce){.compa{animation:none}}
+.pre{width:92px;padding:4px;font-size:11px}
+.pre .hero{display:block;width:100%;height:96px}
+.pre span{display:block}
+.pre-t .hero{display:block;width:70px;height:88px;margin:0 auto}
+h3{margin:16px 0 0}
+nav{display:none!important}
+main{padding-top:58px}
+.menubtn{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:12px;z-index:15;padding:6px 12px;font-size:13px}
+.ban{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:28px;padding:12px 28px 20px;margin:0 -28px auto;flex:none}
+#menu .ban .bn{position:relative;flex:none;width:156px;max-width:none;height:min(52vh,340px);margin:0;padding:0;overflow:hidden;scroll-snap-align:center;border:3px solid #fff;border-radius:14px;background:linear-gradient(170deg,var(--c1),var(--c2));color:#fff;box-shadow:0 6px 0 #000;text-align:center;transition:transform .15s}
+#menu .ban .bn svg{display:block;width:100%;height:100%}
+#menu .ban .bn span{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 12px;background:linear-gradient(transparent,#000d 55%);font-size:17px;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
+#menu .ban .bn:hover,#menu .ban .bn:focus-visible{background:linear-gradient(170deg,var(--c1),var(--c2));color:#fff;border-color:#ffd84a;transform:translateY(-8px)}
+#menu .ban .bn:hover::before,#menu .ban .bn:focus-visible::before{content:none}
+@media(prefers-reduced-motion:reduce){#menu .ban .bn{transition:none}}
+</style>
+<main>
+<h1>Pixel Masters</h1>
+<p id="coins"></p>
+<div id="view" aria-live="polite"></div>
+<nav><button data-v="open">🎁<br>Booster</button><button data-v="col">🗂️<br>Cartes</button><button data-v="auc">🔨<br>Enchères</button><button data-v="match">⚔️<br>Combats</button><button data-v="friends">👥<br>Amis</button><button data-v="club">🏆<br>Club</button><button data-v="hero">🧙<br>Héros</button></nav>
+</main>
+<script>
+// titre|année|studio|genre|rareté
+const G=`Tetris|1984|Alexey Pajitnov|Puzzle|4
+Minecraft|2011|Mojang|Bac à sable|4
+Super Mario Bros.|1985|Nintendo|Plateforme|4
+Pac-Man|1980|Namco|Arcade|3
+The Legend of Zelda: Ocarina of Time|1998|Nintendo|Aventure|3
+Grand Theft Auto V|2013|Rockstar North|Action|3
+Elden Ring|2022|FromSoftware|Action-RPG|2
+The Witcher 3|2015|CD Projekt Red|RPG|2
+Doom|1993|id Software|Tir|2
+Half-Life 2|2004|Valve|Tir|2
+Fortnite|2017|Epic Games|Battle royale|2
+Pokémon Rouge et Vert|1996|Game Freak|RPG|3
+Portal|2007|Valve|Puzzle|1
+Hollow Knight|2017|Team Cherry|Plateforme|1
+Stardew Valley|2016|ConcernedApe|Simulation|1
+Celeste|2018|Maddy Makes Games|Plateforme|1
+Hades|2020|Supergiant Games|Roguelike|1
+Rocket League|2015|Psyonix|Sport|1
+Among Us|2018|Innersloth|Déduction|1
+Rayman|1995|Ubisoft|Plateforme|0
+Undertale|2015|Toby Fox|RPG|0
+Limbo|2010|Playdead|Plateforme|0
+Journey|2012|Thatgamecompany|Aventure|0
+Terraria|2011|Re-Logic|Bac à sable|0
+Cuphead|2017|Studio MDHR|Action|0
+Braid|2008|Number None|Puzzle|0
+Trackmania|2003|Nadeo|Course|0
+Outer Wilds|2019|Mobius Digital|Exploration|0
+Slay the Spire|2019|Mega Crit|Jeu de cartes|0
+Balatro|2024|LocalThunk|Jeu de cartes|0
+The Last of Us|2013|Naughty Dog|Action|3
+Red Dead Redemption 2|2018|Rockstar Games|Action|3
+Skyrim|2011|Bethesda Game Studios|RPG|3
+God of War (2018)|2018|Santa Monica Studio|Action|2
+Baldur’s Gate 3|2023|Larian|RPG|2
+Overwatch|2016|Blizzard|Tir|1
+League of Legends|2009|Riot Games|Arène|2
+Counter-Strike|2000|Valve|Tir|2
+Mario Kart 8|2014|Nintendo|Course|1
+Animal Crossing: New Horizons|2020|Nintendo|Simulation|1
+Resident Evil 4|2005|Capcom|Horreur|2
+Metal Gear Solid|1998|Konami|Infiltration|2
+Street Fighter II|1991|Capcom|Combat|2
+Final Fantasy VII|1997|Square|RPG|3
+Dark Souls|2011|FromSoftware|Action-RPG|1
+BioShock|2007|Irrational Games|Tir|1
+Mass Effect 2|2010|BioWare|RPG|1
+Life is Strange|2015|Dontnod|Aventure|0
+It Takes Two|2021|Hazelight|Coopération|0
+Clair Obscur: Expedition 33|2025|Sandfall Interactive|RPG|2
+Astro Bot|2024|Team Asobi|Plateforme|1
+Mario|1981|Donkey Kong|Personnage|4
+Link|1986|The Legend of Zelda|Personnage|3
+Sonic|1991|Sonic the Hedgehog|Personnage|3
+Pikachu|1996|Pokémon|Personnage|4
+Lara Croft|1996|Tomb Raider|Personnage|3
+Kratos|2005|God of War|Personnage|2
+Master Chief|2001|Halo|Personnage|2
+Samus Aran|1986|Metroid|Personnage|2
+Donkey Kong|1981|Donkey Kong|Personnage|2
+Kirby|1992|Kirby’s Dream Land|Personnage|1
+Solid Snake|1987|Metal Gear|Personnage|2
+Crash Bandicoot|1996|Crash Bandicoot|Personnage|1
+Geralt de Riv|2007|The Witcher|Personnage|2
+Cloud Strife|1997|Final Fantasy VII|Personnage|2
+Ryu|1987|Street Fighter|Personnage|1
+Mega Man|1987|Mega Man|Personnage|1
+Nathan Drake|2007|Uncharted|Personnage|1
+Ellie|2013|The Last of Us|Personnage|1
+Arthur Morgan|2018|Red Dead Redemption 2|Personnage|2
+Steve|2009|Minecraft|Personnage|2
+GLaDOS|2007|Portal|Personnage|1
+Gordon Freeman|1998|Half-Life|Personnage|1
+Agent 47|2000|Hitman|Personnage|0
+Ezio Auditore|2009|Assassin’s Creed II|Personnage|1
+Leon S. Kennedy|1998|Resident Evil 2|Personnage|0
+Sephiroth|1997|Final Fantasy VII|Personnage|1
+Luigi|1983|Mario Bros.|Personnage|0
+Bowser|1985|Super Mario Bros.|Personnage|0
+Nintendo|1889|Japon|Studio|4
+Sega|1960|Japon|Studio|2
+Ubisoft|1986|France|Studio|1
+Valve|1996|États-Unis|Studio|2
+FromSoftware|1986|Japon|Studio|1
+Rockstar Games|1998|États-Unis|Studio|2
+CD Projekt Red|2002|Pologne|Studio|1
+Mojang|2009|Suède|Studio|1
+Naughty Dog|1984|États-Unis|Studio|1
+Blizzard|1991|États-Unis|Studio|1
+id Software|1991|États-Unis|Studio|0
+Bethesda Softworks|1986|États-Unis|Studio|0
+BioWare|1995|Canada|Studio|0
+Insomniac Games|1994|États-Unis|Studio|0
+Larian|1996|Belgique|Studio|0
+Supercell|2010|Finlande|Studio|0
+Epic Games|1991|États-Unis|Studio|0
+Remedy|1995|Finlande|Studio|0
+Arkane|1999|France|Studio|0
+Dontnod|2008|France|Studio|0
+Rare|1985|Royaume-Uni|Studio|0
+Bungie|1991|États-Unis|Studio|0
+Atari 2600|1977|Atari|Console|3
+NES (Famicom)|1983|Nintendo|Console|3
+Mega Drive|1988|Sega|Console|1
+Game Boy|1989|Nintendo|Console|2
+Super Nintendo|1990|Nintendo|Console|1
+PlayStation|1994|Sony|Console|3
+Nintendo 64|1996|Nintendo|Console|1
+Dreamcast|1998|Sega|Console|1
+PlayStation 2|2000|Sony|Console|3
+Xbox|2001|Microsoft|Console|0
+GameCube|2001|Nintendo|Console|0
+Nintendo DS|2004|Nintendo|Console|0
+PSP|2004|Sony|Console|0
+Xbox 360|2005|Microsoft|Console|0
+Wii|2006|Nintendo|Console|1
+PlayStation 3|2006|Sony|Console|0
+Nintendo Switch|2017|Nintendo|Console|1
+PlayStation 5|2020|Sony|Console|0
+Steam Deck|2022|Valve|Console|0
+Nintendo Switch 2|2025|Nintendo|Console|1
+Space Invaders|1978|Taito|Arcade|2
+SimCity|1989|Maxis|Simulation|0
+The Sims|2000|Maxis|Simulation|2
+World of Warcraft|2004|Blizzard|RPG|2
+Shadow of the Colossus|2005|Team Ico|Aventure|1
+Assassin’s Creed|2007|Ubisoft|Action|1
+Super Mario Galaxy|2007|Nintendo|Plateforme|2
+Dead Cells|2018|Motion Twin|Roguelike|0
+Valorant|2020|Riot Games|Tir|1
+Sekiro|2019|FromSoftware|Action-RPG|1
+Yoshi|1990|Super Mario World|Personnage|1
+Princesse Zelda|1986|The Legend of Zelda|Personnage|2
+Aloy|2017|Horizon Zero Dawn|Personnage|0
+Joel|2013|The Last of Us|Personnage|0
+Square Enix|2003|Japon|Studio|0
+Riot Games|2006|États-Unis|Studio|0
+Pong|1972|Atari|Arcade|2
+Spacewar!|1962|Steve Russell|Arcade|1
+Computer Space|1971|Nutting Associates|Arcade|0
+Tennis for Two|1958|William Higinbotham|Sport|1
+Breakout|1976|Atari|Arcade|0
+Asteroids|1979|Atari|Arcade|1
+Missile Command|1980|Atari|Arcade|0
+Tempest|1981|Atari|Arcade|0
+Galaxian|1979|Namco|Arcade|0
+Galaga|1981|Namco|Arcade|0
+Pole Position|1982|Namco|Course|0
+Dig Dug|1982|Namco|Arcade|0
+Frogger|1981|Konami|Arcade|0
+Defender|1981|Williams|Arcade|0
+Joust|1982|Williams|Arcade|0
+Q*bert|1982|Gottlieb|Arcade|0
+Bubble Bobble|1986|Taito|Arcade|0
+Arkanoid|1986|Taito|Arcade|0
+Space Harrier|1985|Sega|Arcade|0
+Time Crisis|1995|Namco|Tir|0
+The House of the Dead|1996|Sega|Tir|0
+Duck Hunt|1984|Nintendo|Tir|1
+Rogue|1980|Michael Toy et Glenn Wichman|Roguelike|0
+Zork|1980|Infocom|Aventure|0
+Sokoban|1981|Hiroyuki Imabayashi|Puzzle|0
+Elite|1984|David Braben et Ian Bell|Simulation|0
+Minesweeper|1990|Microsoft|Puzzle|0
+Solitaire|1990|Wes Cherry|Jeu de cartes|0
+Snake|1997|Nokia|Arcade|0
+Prince of Persia|1989|Jordan Mechner|Plateforme|1
+Another World|1991|Éric Chahi|Aventure|1
+Flashback|1992|Delphine Software|Plateforme|0
+Alone in the Dark|1992|Infogrames|Horreur|1
+Myst|1993|Cyan Worlds|Aventure|1
+Lemmings|1991|DMA Design|Puzzle|0
+Worms|1995|Team17|Stratégie|0
+Populous|1989|Bullfrog|Stratégie|0
+Theme Park|1994|Bullfrog|Simulation|0
+Dungeon Keeper|1997|Bullfrog|Stratégie|0
+Civilization|1991|MicroProse|Stratégie|1
+Command & Conquer|1995|Westwood Studios|Stratégie|0
+StarCraft|1998|Blizzard|Stratégie|1
+Age of Empires II|1999|Ensemble Studios|Stratégie|1
+Warcraft III|2002|Blizzard|Stratégie|0
+Sid Meier’s Civilization VI|2016|Firaxis|Stratégie|0
+XCOM: Enemy Unknown|2012|Firaxis|Stratégie|0
+Total War: Shogun 2|2011|Creative Assembly|Stratégie|0
+Crusader Kings III|2020|Paradox Development Studio|Stratégie|0
+Hearts of Iron IV|2016|Paradox Development Studio|Stratégie|0
+Stellaris|2016|Paradox Development Studio|Stratégie|0
+Frostpunk|2018|11 bit studios|Stratégie|0
+Plants vs. Zombies|2009|PopCap Games|Stratégie|1
+Clash of Clans|2012|Supercell|Stratégie|0
+Clash Royale|2016|Supercell|Stratégie|0
+FTL: Faster Than Light|2012|Subset Games|Stratégie|0
+Into the Breach|2018|Subset Games|Stratégie|0
+Pikmin|2001|Nintendo|Stratégie|0
+Hearthstone|2014|Blizzard|Jeu de cartes|1
+Legends of Runeterra|2020|Riot Games|Jeu de cartes|0
+Marvel Snap|2022|Second Dinner|Jeu de cartes|0
+Inscryption|2021|Daniel Mullins Games|Jeu de cartes|0
+Monster Train|2020|Shiny Shoe|Jeu de cartes|0
+Super Metroid|1994|Nintendo|Action-aventure|1
+Metroid Prime|2002|Retro Studios|Tir|1
+Metroid Dread|2021|MercurySteam|Action-aventure|0
+Castlevania|1986|Konami|Action|0
+Castlevania: Symphony of the Night|1997|Konami|Action-aventure|1
+Contra|1987|Konami|Action|0
+Gradius|1985|Konami|Shoot’em up|0
+R-Type|1987|Irem|Shoot’em up|0
+Metal Slug|1996|SNK|Action|0
+Golden Axe|1989|Sega|Beat’em all|0
+Streets of Rage 2|1992|Sega|Beat’em all|0
+Final Fight|1989|Capcom|Beat’em all|0
+Altered Beast|1988|Sega|Beat’em all|0
+Mega Man 2|1988|Capcom|Plateforme|0
+Kid Icarus|1986|Nintendo|Action|0
+Ice Climber|1985|Nintendo|Plateforme|0
+Kirby’s Dream Land|1992|HAL Laboratory|Plateforme|0
+Yoshi’s Island|1995|Nintendo|Plateforme|0
+Donkey Kong Country|1994|Rare|Plateforme|1
+Banjo-Kazooie|1998|Rare|Plateforme|0
+Super Mario Bros. 3|1988|Nintendo|Plateforme|2
+Super Mario World|1990|Nintendo|Plateforme|2
+Super Mario 64|1996|Nintendo|Plateforme|2
+Super Mario Sunshine|2002|Nintendo|Plateforme|0
+New Super Mario Bros.|2006|Nintendo|Plateforme|0
+Super Mario Odyssey|2017|Nintendo|Plateforme|1
+Super Mario Maker|2015|Nintendo|Plateforme|0
+Sonic the Hedgehog 2|1992|Sega|Plateforme|1
+Crash Bandicoot|1996|Naughty Dog|Plateforme|0
+Spyro the Dragon|1998|Insomniac Games|Plateforme|0
+Ratchet & Clank|2002|Insomniac Games|Plateforme|0
+Jak and Daxter|2001|Naughty Dog|Plateforme|0
+Sly Cooper and the Thievius Raccoonus|2002|Sucker Punch Productions|Plateforme|0
+LittleBigPlanet|2008|Media Molecule|Plateforme|0
+Rayman Legends|2013|Ubisoft Montpellier|Plateforme|0
+Ori and the Blind Forest|2015|Moon Studios|Plateforme|0
+Super Meat Boy|2010|Team Meat|Plateforme|0
+Shovel Knight|2014|Yacht Club Games|Plateforme|0
+Fez|2012|Polytron|Plateforme|0
+Spelunky|2008|Derek Yu|Plateforme|0
+VVVVVV|2010|Terry Cavanagh|Plateforme|0
+Inside|2016|Playdead|Plateforme|0
+Little Nightmares|2017|Tarsier Studios|Plateforme|0
+Gris|2018|Nomada Studio|Plateforme|0
+Pizza Tower|2023|Tour de Pizza|Plateforme|0
+Hollow Knight: Silksong|2025|Team Cherry|Plateforme|1
+Super Hexagon|2012|Terry Cavanagh|Arcade|0
+Flappy Bird|2013|Dong Nguyen|Arcade|0
+Fruit Ninja|2010|Halfbrick Studios|Arcade|0
+Temple Run|2011|Imangi Studios|Arcade|0
+Fall Guys|2020|Mediatonic|Arcade|0
+Angry Birds|2009|Rovio|Puzzle|1
+Candy Crush Saga|2012|King|Puzzle|0
+Bejeweled|2001|PopCap Games|Puzzle|0
+Peggle|2007|PopCap Games|Puzzle|0
+Puyo Puyo|1991|Compile|Puzzle|0
+Cut the Rope|2010|ZeptoLab|Puzzle|0
+2048|2014|Gabriele Cirulli|Puzzle|0
+Portal 2|2011|Valve|Puzzle|1
+The Witness|2016|Thekla|Puzzle|0
+The Talos Principle|2014|Croteam|Puzzle|0
+Baba Is You|2019|Hempuli|Puzzle|0
+Papers, Please|2013|Lucas Pope|Puzzle|0
+Return of the Obra Dinn|2018|Lucas Pope|Puzzle|0
+Monument Valley|2014|ustwo games|Puzzle|0
+Katamari Damacy|2004|Namco|Puzzle|0
+Untitled Goose Game|2019|House House|Puzzle|0
+Monkey Island: The Secret of Monkey Island|1990|Lucasfilm Games|Aventure|1
+Day of the Tentacle|1993|LucasArts|Aventure|0
+Sam & Max Hit the Road|1993|LucasArts|Aventure|0
+Grim Fandango|1998|LucasArts|Aventure|0
+Broken Sword|1996|Revolution Software|Aventure|0
+Beyond Good & Evil|2003|Ubisoft Montpellier|Aventure|1
+Fahrenheit|2005|Quantic Dream|Aventure|0
+Heavy Rain|2010|Quantic Dream|Aventure|0
+Detroit: Become Human|2018|Quantic Dream|Aventure|0
+The Walking Dead (Telltale)|2012|Telltale Games|Aventure|0
+Firewatch|2016|Campo Santo|Aventure|0
+What Remains of Edith Finch|2017|Giant Sparrow|Aventure|0
+Gone Home|2013|The Fullbright Company|Aventure|0
+Oxenfree|2016|Night School Studio|Aventure|0
+Flower|2009|Thatgamecompany|Aventure|0
+Sable|2021|Shedworks|Aventure|0
+Tunic|2022|Andrew Shouldice|Aventure|0
+A Short Hike|2019|adamgryu|Aventure|0
+Stray|2022|BlueTwelve Studio|Aventure|0
+Dave the Diver|2023|Mintrocket|Aventure|0
+Sea of Thieves|2018|Rare|Aventure|0
+Shenmue|1999|Sega AM2|Aventure|1
+Tomb Raider|1996|Core Design|Aventure|2
+Uncharted 4: A Thief’s End|2016|Naughty Dog|Aventure|1
+Prince of Persia: Les Sables du temps|2003|Ubisoft Montréal|Aventure|0
+Ōkami|2006|Clover Studio|Aventure|0
+Ico|2001|Team Ico|Aventure|0
+No Man’s Sky|2016|Hello Games|Exploration|0
+The Legend of Zelda|1986|Nintendo|Aventure|3
+The Legend of Zelda: A Link to the Past|1991|Nintendo|Aventure|2
+The Legend of Zelda: Link’s Awakening|1993|Nintendo|Aventure|1
+The Legend of Zelda: Majora’s Mask|2000|Nintendo|Aventure|1
+The Legend of Zelda: The Wind Waker|2002|Nintendo|Aventure|1
+The Legend of Zelda: Breath of the Wild|2017|Nintendo|Aventure|2
+The Legend of Zelda: Tears of the Kingdom|2023|Nintendo|Aventure|1
+Pokémon Snap|1999|HAL Laboratory|Aventure|0
+Pokémon GO|2016|Niantic|Aventure|0
+Chrono Trigger|1995|Square|RPG|2
+Secret of Mana|1993|Square|RPG|0
+EarthBound|1994|Ape|RPG|1
+Final Fantasy VI|1994|Square|RPG|1
+Final Fantasy IX|2000|Square|RPG|0
+Final Fantasy X|2001|Square|RPG|1
+Final Fantasy XIV|2010|Square Enix|RPG|0
+Final Fantasy XV|2016|Square Enix|RPG|0
+Final Fantasy Tactics|1997|Square|RPG|0
+Xenogears|1998|Square|RPG|0
+Kingdom Hearts|2002|Square|RPG|1
+Dragon Quest|1986|Chunsoft|RPG|1
+Octopath Traveler|2018|Square Enix|RPG|0
+Persona 5|2016|Atlus|RPG|1
+Fire Emblem: Three Houses|2019|Intelligent Systems|RPG|0
+Xenoblade Chronicles|2010|Monolith Soft|RPG|0
+Tales of Symphonia|2003|Namco|RPG|0
+Suikoden II|1998|Konami|RPG|0
+Phantasy Star|1987|Sega|RPG|0
+Pokémon Or et Argent|1999|Game Freak|RPG|1
+Pokémon Rubis et Saphir|2002|Game Freak|RPG|1
+Pokémon Diamant et Perle|2006|Game Freak|RPG|0
+Pokémon Épée et Bouclier|2019|Game Freak|RPG|1
+Pokémon Écarlate et Violet|2022|Game Freak|RPG|0
+Deltarune|2018|Toby Fox|RPG|0
+Darkest Dungeon|2016|Red Hook Studios|RPG|0
+Disco Elysium|2019|ZA/UM|RPG|0
+Divinity: Original Sin 2|2017|Larian Studios|RPG|0
+Pillars of Eternity|2015|Obsidian Entertainment|RPG|0
+Baldur’s Gate II|2000|BioWare|RPG|0
+Dragon Age: Origins|2009|BioWare|RPG|0
+Star Wars: Knights of the Old Republic|2003|BioWare|RPG|1
+Planescape: Torment|1999|Black Isle Studios|RPG|0
+Fallout|1997|Interplay|RPG|0
+Fallout 3|2008|Bethesda Game Studios|RPG|0
+Fallout: New Vegas|2010|Obsidian Entertainment|RPG|1
+The Outer Worlds|2019|Obsidian Entertainment|RPG|0
+The Elder Scrolls III: Morrowind|2002|Bethesda Game Studios|RPG|0
+The Elder Scrolls IV: Oblivion|2006|Bethesda Game Studios|RPG|1
+Starfield|2023|Bethesda Game Studios|RPG|0
+Deus Ex|2000|Ion Storm|RPG|0
+System Shock|1994|Looking Glass Studios|RPG|0
+Fable|2004|Lionhead Studios|RPG|0
+Kingdom Come: Deliverance|2018|Warhorse Studios|RPG|0
+Hogwarts Legacy|2023|Avalanche Software|RPG|0
+Dofus|2004|Ankama|RPG|0
+Ultima Online|1997|Origin Systems|RPG|0
+EverQuest|1999|Verant Interactive|RPG|0
+RuneScape|2001|Jagex|RPG|0
+Guild Wars 2|2012|ArenaNet|RPG|0
+Honkai: Star Rail|2023|miHoYo|RPG|0
+Genshin Impact|2020|miHoYo|Action-RPG|1
+Diablo II|2000|Blizzard North|Action-RPG|1
+Path of Exile|2013|Grinding Gear Games|Action-RPG|0
+Torchlight II|2012|Runic Games|Action-RPG|0
+Cyberpunk 2077|2020|CD Projekt Red|Action-RPG|1
+Bloodborne|2015|FromSoftware|Action-RPG|1
+Nier: Automata|2017|PlatinumGames|Action-RPG|1
+Monster Hunter: World|2018|Capcom|Action-RPG|1
+Dragon’s Dogma|2012|Capcom|Action-RPG|0
+Black Myth: Wukong|2024|Game Science|Action-RPG|1
+Lies of P|2023|Round8 Studio|Action-RPG|0
+Vampyr|2018|Dontnod|Action-RPG|0
+Horizon Zero Dawn|2017|Guerrilla Games|Action-RPG|0
+Bayonetta|2009|PlatinumGames|Action|0
+Devil May Cry 5|2019|Capcom|Action|0
+Hi-Fi Rush|2023|Tango Gameworks|Action|0
+Sifu|2022|Sloclap|Action|0
+Furi|2016|The Game Bakers|Action|0
+Hotline Miami|2012|Dennaton Games|Action|0
+Katana ZERO|2019|Askiisoft|Action|0
+Remember Me|2013|Dontnod|Action|0
+Control|2019|Remedy Entertainment|Action|0
+Alan Wake|2010|Remedy Entertainment|Action|0
+Death Stranding|2019|Kojima Productions|Action|0
+Ghost of Tsushima|2020|Sucker Punch Productions|Action|0
+Marvel’s Spider-Man|2018|Insomniac Games|Action|0
+Days Gone|2019|Bend Studio|Action|0
+Batman: Arkham Asylum|2009|Rocksteady Studios|Action|0
+Batman: Arkham City|2011|Rocksteady Studios|Action|1
+La Terre du Milieu : L’Ombre du Mordor|2014|Monolith Productions|Action|0
+Assassin’s Creed II|2009|Ubisoft Montréal|Action|1
+Watch Dogs|2014|Ubisoft Montréal|Action|0
+Just Cause 3|2015|Avalanche Studios|Action|0
+Sleeping Dogs|2012|United Front Games|Action|0
+Grand Theft Auto III|2001|DMA Design|Action|1
+Grand Theft Auto: Vice City|2002|Rockstar North|Action|1
+Grand Theft Auto: San Andreas|2004|Rockstar North|Action|2
+Red Dead Redemption|2010|Rockstar San Diego|Action|1
+Bully|2006|Rockstar Vancouver|Action|0
+L.A. Noire|2011|Team Bondi|Action|0
+Mafia|2002|Illusion Softworks|Action|0
+Axiom Verge|2015|Thomas Happ|Action-aventure|0
+Guacamelee!|2013|DrinkBox Studios|Action-aventure|0
+Blasphemous|2019|The Game Kitchen|Action-aventure|0
+Hyper Light Drifter|2016|Heart Machine|Action-aventure|0
+Mortal Kombat|1992|Midway|Combat|1
+Tekken 3|1997|Namco|Combat|0
+Soulcalibur|1998|Namco|Combat|0
+Virtua Fighter|1993|Sega|Combat|0
+Killer Instinct|1994|Rare|Combat|0
+Super Smash Bros.|1999|HAL Laboratory|Combat|1
+Super Smash Bros. Ultimate|2018|Sora Ltd.|Combat|1
+Guilty Gear Strive|2021|Arc System Works|Combat|0
+Gang Beasts|2017|Boneloaf|Combat|0
+Quake|1996|id Software|Tir|1
+Wolfenstein 3D|1992|id Software|Tir|1
+Duke Nukem 3D|1996|3D Realms|Tir|0
+Unreal Tournament|1999|Epic Games|Tir|0
+Halo: Combat Evolved|2001|Bungie|Tir|2
+Call of Duty 4: Modern Warfare|2007|Infinity Ward|Tir|1
+Battlefield 1942|2002|DICE|Tir|0
+Team Fortress 2|2007|Valve|Tir|1
+Left 4 Dead 2|2009|Valve|Tir|0
+Half-Life: Alyx|2020|Valve|Tir|0
+Titanfall 2|2016|Respawn Entertainment|Tir|0
+Gears of War|2006|Epic Games|Tir|0
+Destiny 2|2017|Bungie|Tir|0
+Rainbow Six Siege|2015|Ubisoft Montréal|Tir|0
+Far Cry 3|2012|Ubisoft Montréal|Tir|0
+Max Payne|2001|Remedy Entertainment|Tir|0
+Prey|2017|Arkane Studios|Tir|0
+Splatoon|2015|Nintendo|Tir|0
+Superhot|2016|Superhot Team|Tir|0
+Helldivers 2|2024|Arrowhead Game Studios|Tir|0
+Apex Legends|2019|Respawn Entertainment|Battle royale|0
+PUBG: Battlegrounds|2017|PUBG Corporation|Battle royale|1
+Dota 2|2013|Valve|Arène|1
+Brawl Stars|2018|Supercell|Action|0
+Hitman: Codename 47|2000|IO Interactive|Infiltration|0
+Splinter Cell|2002|Ubisoft Montréal|Infiltration|0
+Thief: The Dark Project|1998|Looking Glass Studios|Infiltration|0
+Dishonored|2012|Arkane Studios|Infiltration|0
+Metal Gear Solid 3: Snake Eater|2004|Konami|Infiltration|1
+Metal Gear Solid V: The Phantom Pain|2015|Kojima Productions|Infiltration|0
+Resident Evil|1996|Capcom|Horreur|1
+Silent Hill 2|2001|Team Silent|Horreur|1
+Dead Space|2008|Visceral Games|Horreur|0
+Amnesia: The Dark Descent|2010|Frictional Games|Horreur|0
+Five Nights at Freddy’s|2014|Scott Cawthon|Horreur|1
+Outlast|2013|Red Barrels|Horreur|0
+Alien: Isolation|2014|Creative Assembly|Horreur|0
+Dead by Daylight|2016|Behaviour Interactive|Horreur|0
+Dying Light|2015|Techland|Horreur|0
+Phasmophobia|2020|Kinetic Games|Horreur|0
+Lethal Company|2023|Zeekerss|Horreur|0
+Subnautica|2018|Unknown Worlds|Survie|0
+Don’t Starve|2013|Klei Entertainment|Survie|0
+Rust|2018|Facepunch Studios|Survie|0
+ARK: Survival Evolved|2017|Studio Wildcard|Survie|0
+Valheim|2021|Iron Gate|Survie|0
+Raft|2018|Redbeet Interactive|Survie|0
+The Forest|2018|Endnight Games|Survie|0
+Project Zomboid|2013|The Indie Stone|Survie|0
+This War of Mine|2014|11 bit studios|Survie|0
+Palworld|2024|Pocketpair|Survie|0
+Garry’s Mod|2006|Facepunch Studios|Bac à sable|0
+Roblox|2006|Roblox Corporation|Bac à sable|2
+Factorio|2020|Wube Software|Simulation|0
+Satisfactory|2024|Coffee Stain Studios|Simulation|0
+RimWorld|2018|Ludeon Studios|Simulation|0
+Cities: Skylines|2015|Colossal Order|Simulation|0
+Kerbal Space Program|2015|Squad|Simulation|0
+Euro Truck Simulator 2|2012|SCS Software|Simulation|0
+Planet Coaster|2016|Frontier Developments|Simulation|0
+RollerCoaster Tycoon|1999|Chris Sawyer|Simulation|0
+Black & White|2001|Lionhead Studios|Simulation|0
+Spore|2008|Maxis|Simulation|0
+The Sims 4|2014|Maxis|Simulation|0
+Nintendogs|2005|Nintendo|Simulation|0
+Wii Sports|2006|Nintendo|Simulation|1
+Goat Simulator|2014|Coffee Stain Studios|Simulation|0
+Slime Rancher|2017|Monomi Park|Simulation|0
+Spiritfarer|2020|Thunder Lotus Games|Simulation|0
+Job Simulator|2016|Owlchemy Labs|Simulation|0
+Elite Dangerous|2014|Frontier Developments|Simulation|0
+Dwarf Fortress|2006|Bay 12 Games|Simulation|0
+Cookie Clicker|2013|Orteil|Idle|0
+Universal Paperclips|2017|Frank Lantz|Idle|0
+Overcooked|2016|Ghost Town Games|Coopération|0
+A Way Out|2018|Hazelight|Coopération|0
+The Binding of Isaac|2011|Edmund McMillen|Roguelike|0
+Enter the Gungeon|2016|Dodge Roll|Roguelike|0
+Risk of Rain 2|2019|Hopoo Games|Roguelike|0
+Vampire Survivors|2022|poncle|Roguelike|0
+Nuclear Throne|2015|Vlambeer|Roguelike|0
+Downwell|2015|Moppin|Roguelike|0
+Cult of the Lamb|2022|Massive Monster|Roguelike|0
+Returnal|2021|Housemarque|Roguelike|0
+Hades II|2024|Supergiant Games|Roguelike|0
+Gran Turismo|1997|Polyphony Digital|Course|1
+Forza Horizon 4|2018|Playground Games|Course|0
+Need for Speed: Underground 2|2004|EA Black Box|Course|0
+Need for Speed: Most Wanted|2005|EA Black Box|Course|0
+Burnout 3: Takedown|2004|Criterion Games|Course|0
+Out Run|1986|Sega|Course|0
+Crazy Taxi|1999|Hitmaker|Course|0
+Wipeout|1995|Psygnosis|Course|0
+F-Zero|1990|Nintendo|Course|0
+Excitebike|1984|Nintendo|Course|0
+Mario Kart 64|1996|Nintendo|Course|0
+Diddy Kong Racing|1997|Rare|Course|0
+Crash Team Racing|1999|Naughty Dog|Course|0
+Ridge Racer|1993|Namco|Course|0
+Colin McRae Rally|1998|Codemasters|Course|0
+Micro Machines|1991|Codemasters|Course|0
+Jet Set Radio|2000|Smilebit|Action|0
+Rez|2001|United Game Artists|Shoot’em up|0
+Mike Tyson’s Punch-Out!!|1987|Nintendo|Sport|0
+NBA Jam|1993|Midway|Sport|0
+Tony Hawk’s Pro Skater 2|2000|Neversoft|Sport|0
+Skate|2007|EA Black Box|Sport|0
+FIFA 98|1997|EA Canada|Sport|0
+Pro Evolution Soccer 6|2006|Konami|Sport|0
+Guitar Hero|2005|Harmonix|Rythme|0
+Rock Band|2007|Harmonix|Rythme|0
+Dance Dance Revolution|1998|Konami|Rythme|0
+Just Dance|2009|Ubisoft Paris|Rythme|0
+osu!|2007|ppy|Rythme|0
+Beat Saber|2018|Beat Games|Rythme|0
+Princesse Peach|1985|Super Mario Bros.|Personnage|1
+Toad|1985|Super Mario Bros.|Personnage|0
+Wario|1992|Super Mario Land 2|Personnage|0
+Captain Falcon|1990|F-Zero|Personnage|0
+Fox McCloud|1993|Star Fox|Personnage|0
+Ness|1994|EarthBound|Personnage|0
+Marth|1990|Fire Emblem|Personnage|0
+Ganondorf|1986|The Legend of Zelda|Personnage|1
+Mewtwo|1996|Pokémon|Personnage|1
+Olimar|2001|Pikmin|Personnage|0
+Isabelle|2012|Animal Crossing|Personnage|0
+Tom Nook|2001|Animal Crossing|Personnage|0
+Dracula|1986|Castlevania|Personnage|0
+Simon Belmont|1986|Castlevania|Personnage|0
+Sub-Zero|1992|Mortal Kombat|Personnage|1
+Scorpion|1992|Mortal Kombat|Personnage|1
+Chun-Li|1991|Street Fighter II|Personnage|1
+Guile|1991|Street Fighter II|Personnage|0
+Ken|1987|Street Fighter|Personnage|0
+Jill Valentine|1996|Resident Evil|Personnage|0
+Albert Wesker|1996|Resident Evil|Personnage|0
+Pyramid Head|2001|Silent Hill 2|Personnage|1
+Sam Fisher|2002|Splinter Cell|Personnage|0
+Altaïr|2007|Assassin’s Creed|Personnage|0
+Marcus Fenix|2006|Gears of War|Personnage|0
+Duke Nukem|1991|Duke Nukem|Personnage|0
+Dante|2001|Devil May Cry|Personnage|0
+2B|2017|Nier: Automata|Personnage|0
+Tracer|2016|Overwatch|Personnage|0
+Madeline|2018|Celeste|Personnage|0
+Le Chevalier|2017|Hollow Knight|Personnage|0
+Zagreus|2020|Hades|Personnage|0
+Sans|2015|Undertale|Personnage|0
+Doomguy|1993|Doom|Personnage|1
+B.J. Blazkowicz|1992|Wolfenstein|Personnage|0
+Dr. Robotnik|1991|Sonic the Hedgehog|Personnage|1
+Tails|1992|Sonic the Hedgehog 2|Personnage|0
+Knuckles|1994|Sonic the Hedgehog 3|Personnage|0
+Spyro|1998|Spyro the Dragon|Personnage|1
+Ratchet|2002|Ratchet & Clank|Personnage|0
+Sly Cooper|2002|Sly Cooper|Personnage|0
+Jak|2001|Jak and Daxter|Personnage|0
+Earthworm Jim|1994|Earthworm Jim|Personnage|0
+Ms. Pac-Man|1981|Pac-Man|Personnage|0
+Blinky|1980|Pac-Man|Personnage|0
+Creeper|2009|Minecraft|Personnage|1
+Handsome Jack|2012|Borderlands 2|Personnage|0
+Big Daddy|2007|BioShock|Personnage|0
+Commander Shepard|2007|Mass Effect|Personnage|1
+Cortana|2001|Halo|Personnage|0
+Wheatley|2011|Portal 2|Personnage|0
+Max Payne|2001|Max Payne|Personnage|0
+Trevor Philips|2013|Grand Theft Auto V|Personnage|0
+Carl Johnson|2004|Grand Theft Auto: San Andreas|Personnage|0
+Tommy Vercetti|2002|Grand Theft Auto: Vice City|Personnage|0
+Vaas Montenegro|2012|Far Cry 3|Personnage|0
+Capcom|1979|Japon|Studio|1
+Konami|1969|Japon|Studio|1
+Namco|1955|Japon|Studio|1
+Bandai Namco|2005|Japon|Studio|0
+Taito|1953|Japon|Studio|0
+SNK|1978|Japon|Studio|0
+Atlus|1986|Japon|Studio|0
+Level-5|1998|Japon|Studio|0
+PlatinumGames|2007|Japon|Studio|0
+Game Freak|1989|Japon|Studio|1
+Enix|1975|Japon|Studio|0
+Hudson Soft|1973|Japon|Studio|0
+Irem|1974|Japon|Studio|0
+Treasure|1992|Japon|Studio|0
+Atari|1972|États-Unis|Studio|2
+Activision|1979|États-Unis|Studio|1
+Electronic Arts|1982|États-Unis|Studio|1
+Infocom|1979|États-Unis|Studio|0
+LucasArts|1982|États-Unis|Studio|0
+3D Realms|1987|États-Unis|Studio|0
+Respawn Entertainment|2010|États-Unis|Studio|0
+Obsidian Entertainment|2003|États-Unis|Studio|0
+Firaxis Games|1996|États-Unis|Studio|0
+Double Fine|2000|États-Unis|Studio|0
+Telltale Games|2004|États-Unis|Studio|0
+Sucker Punch Productions|1997|États-Unis|Studio|0
+Harmonix|1995|États-Unis|Studio|0
+Gearbox Software|1999|États-Unis|Studio|0
+Bullfrog Productions|1987|Royaume-Uni|Studio|0
+Codemasters|1986|Royaume-Uni|Studio|0
+Team17|1990|Royaume-Uni|Studio|0
+Creative Assembly|1987|Royaume-Uni|Studio|0
+Frontier Developments|1994|Royaume-Uni|Studio|0
+Media Molecule|2006|Royaume-Uni|Studio|0
+Lionhead Studios|1996|Royaume-Uni|Studio|0
+Playground Games|2010|Royaume-Uni|Studio|0
+Ankama|2001|France|Studio|0
+Quantic Dream|1997|France|Studio|0
+Infogrames|1983|France|Studio|0
+Ubisoft Montréal|1997|Canada|Studio|0
+Behaviour Interactive|1992|Canada|Studio|0
+CD Projekt|1994|Pologne|Studio|0
+Techland|1991|Pologne|Studio|0
+11 bit studios|2010|Pologne|Studio|0
+Paradox Interactive|1999|Suède|Studio|0
+DICE|1992|Suède|Studio|0
+Rovio|2003|Finlande|Studio|0
+Housemarque|1995|Finlande|Studio|0
+Croteam|1992|Croatie|Studio|0
+Warhorse Studios|2011|Tchéquie|Studio|0
+GSC Game World|1995|Ukraine|Studio|0
+Crytek|1999|Allemagne|Studio|0
+Game Science|2014|Chine|Studio|0
+miHoYo|2011|Chine|Studio|0
+Tencent|1998|Chine|Studio|0
+Krafton|2007|Corée du Sud|Studio|0
+Nexon|1994|Corée du Sud|Studio|0
+Magnavox Odyssey|1972|Magnavox|Console|2
+Intellivision|1979|Mattel|Console|0
+ColecoVision|1982|Coleco|Console|0
+Master System|1985|Sega|Console|1
+Atari 7800|1986|Atari|Console|0
+PC Engine|1987|NEC|Console|0
+Neo Geo|1990|SNK|Console|1
+Game Gear|1990|Sega|Console|0
+Atari Jaguar|1993|Atari|Console|0
+Sega Saturn|1994|Sega|Console|1
+Virtual Boy|1995|Nintendo|Console|0
+Game Boy Color|1998|Nintendo|Console|0
+Game Boy Advance|2001|Nintendo|Console|1
+N-Gage|2003|Nokia|Console|0
+Nintendo 3DS|2011|Nintendo|Console|0
+PlayStation Vita|2011|Sony|Console|0
+Wii U|2012|Nintendo|Console|0
+Xbox One|2013|Microsoft|Console|0
+PlayStation 4|2013|Sony|Console|1
+Ouya|2013|Ouya Inc.|Console|0
+Xbox Series X|2020|Microsoft|Console|0`.split("\n").map(l=>l.split("|"));
+const R=[["Commune","#8a9a93",50],["Peu commune","#2fa866",28],["Rare","#2f7de0",14],["Super rare","#a24ee0",6],["Légende","#f0a010",2]];
+const view=document.getElementById("view");
+let own={};try{own=JSON.parse(localStorage.getItem("pm"))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("pm",JSON.stringify(own))}catch(e){}};
+const rnd=a=>a[Math.random()*a.length|0];
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+function draw(){let n=Math.random()*100,r=0;while(n>=R[r][2])n-=R[r++][2];return rnd(G.filter(g=>+g[4]===r))}
+let card=(g,extra="")=>`<div class="c cy${g[4]==4?" l":""}" data-r="${g[4]}" style="--r:${R[g[4]][1]}"><b>${g[0]}</b><small class="ty"><i>TYPE :</i> ${g[3]} / ${g[1]}<br>${g[2]}</small><div class="fr">${art(g)}</div><em>${R[g[4]][0]}${extra}</em><small class="d">${INFO[g[0]]||""}</small></div>`;
+const V={
+open(){view.innerHTML=`<button class="main" id="go">Ouvrir un booster de 5 cartes</button><div class="grid" id="out"><div class="pack" style="grid-column:1/-1">${packSvg(thI)}</div></div>`;
+ const go=document.getElementById("go"),out=document.getElementById("out");
+ go.onclick=()=>{if(!take())return;go.disabled=true;out.innerHTML="";
+  const pack=Array.from({length:5},()=>draw());if(pack.every(g=>+g[4]<2))pack[4]=rar2();
+  const html=pack.map((g,i)=>{const k=g[3]+g[0],f=Math.random()<.08,isNew=f?!FO[k]:!own[k];if(f){FO[k]=(FO[k]||0)+1;sfo()}else own[k]=(own[k]||0)+1;const h=card(g,(isNew?", nouvelle !":"")+(f?" ✨ brillante":"")).replace('style="',`style="animation-delay:${i*.35}s;`);return f?h.replace('class="c','class="c f'):h});save();
+  const p=document.createElement("div");p.className="pack";p.innerHTML=packSvg(thI);out.before(p);
+  setTimeout(()=>p.classList.add("tear"),900);
+  let n=0,x0=0,started=false;const show=dir=>{if(!out.isConnected)return;
+   if(n===5){out.className="grid";out.innerHTML=html.join("");go.disabled=false;return}
+   out.className="";out.innerHTML=`<div id="one">${html[n]}<button class="main">${n<4?`Carte suivante (${n+1}/5)`:"Voir les 5 cartes"}</button><p style="text-align:center;font-size:12px">Glisse pour changer de carte</p></div>`;
+   if(dir>0&&/class="c[^"]* l"/.test(html[n]))navigator.vibrate?.([80,40,150]);out.querySelector("button").onclick=()=>{n++;show(1)}};
+  out.style.touchAction="pan-y";out.ontouchstart=e=>{x0=e.touches[0].clientX};out.ontouchend=e=>{if(!started)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)<50)return;const m=n+(dx<0?1:-1);if(m<0||m>5)return;n=m;show(dx<0?1:0)};
+  setTimeout(()=>{p.remove();started=true;show(1)},1350)}},
+col(){const l=G.filter(g=>own[g[3]+g[0]]).sort((a,b)=>b[4]-a[4]);
+ view.innerHTML=`<p>${l.length} cartes sur ${G.length}${l.length?"":". Ouvre un booster pour commencer."}</p><div class="grid">${l.map(g=>card(g,` ×${own[g[3]+g[0]]}`)).join("")}</div>`},
+duel(){const l=G.filter(g=>own[g[3]+g[0]]);
+ if(l.length<5){view.innerHTML="<p>Il te faut au moins 5 cartes différentes pour lancer un duel. Ouvre des boosters.</p>";return}
+ const deck=mix(l).slice(0,5);let i=0,me=0,bot=0;
+ const ask=()=>{
+  if(i===5){view.innerHTML=`<h2>${me>bot?"Victoire":me<bot?"Défaite":"Égalité"}</h2><p>Toi ${me}, robot ${bot}</p><button class="main" id="re">Rejouer</button>`;document.getElementById("re").onclick=V.duel;return}
+  const g=deck[i],k=rnd([1,2]),good=g[k];
+  const cat=x=>["Personnage","Studio","Console"].includes(x[3])?x[3]:"Jeu",t=cat(g),opts=mix([good,...mix([...new Set(G.filter(x=>cat(x)===t).map(x=>x[k]))].filter(x=>x!==good)).slice(0,3)]);
+  const q={Jeu:[`En quelle année est sorti ${g[0]}`,`Qui a développé ${g[0]}`],Personnage:[`En quelle année est apparu ${g[0]}`,`De quelle série vient ${g[0]}`],Studio:[`En quelle année a été fondé ${g[0]}`,`De quel pays vient ${g[0]}`],Console:[`En quelle année est sortie la ${g[0]}`,`Qui fabrique la ${g[0]}`]}[t][k-1];
+  view.innerHTML=`<div id="quiz"><p>Question ${i+1} sur 5. Toi ${me}, robot ${bot}</p><h2>${q} ?</h2>${opts.map(o=>`<button>${o}</button>`).join("")}<p id="fb"></p></div>`;
+  const bs=view.querySelectorAll("#quiz button");
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);const ok=b.textContent===good;if(ok)me++;if(Math.random()<.6)bot++;i++;document.getElementById("fb").textContent=ok?"Bonne réponse !":`Raté, c’était ${good}.`;setTimeout(()=>{if(view.contains(b))ask()},1200)})};
+ ask()}
+};
+const $=s=>document.getElementById(s),key=g=>g[3]+g[0],mine=()=>G.filter(g=>own[key(g)]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let coins=500;try{coins=+(localStorage.getItem("pmc")??500)}catch(e){}
+const pay=n=>{coins+=n;try{localStorage.setItem("pmc",coins)}catch(e){}$("coins").textContent=`🪙 ${coins} pièces`};pay(0);
+let cur="open",db=null,me=null,pseudo="",friends=[],players=[],ready=false,club="";
+const sync=()=>{if(ready&&pseudo)db.doc("players/"+me).set({name:pseudo,cards:Object.keys(own),friends,club,elo:EQ,elog:EG,best:S.best||0}).catch(()=>{})};
+V.col=()=>{view.innerHTML=`<select id="f"><option value="">Toutes les cartes</option><option>Jeu</option><option>Personnage</option><option>Studio</option><option>Console</option></select><p id="n"></p><div class="grid" id="l"></div>`;
+ const show=()=>{const f=$("f").value,all=G.filter(g=>!f||(f==="Jeu"?!["Personnage","Studio","Console"].includes(g[3]):g[3]===f)),l=all.filter(g=>own[key(g)]).sort((a,b)=>b[4]-a[4]);$("n").textContent=`${l.length} sur ${all.length}`;$("l").innerHTML=l.map(g=>card(g,` ×${own[key(g)]}`)).join("")};$("f").onchange=show;show();
+ const v=mine().reduce((s,g)=>s+(own[key(g)]-1)*(+g[4]+1)*10,0);if(!v)return;
+ const b=document.createElement("button");b.className="main";b.textContent=`Recycler les doublons (+${v} pièces)`;view.prepend(b);
+ let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent="Toucher encore pour confirmer";return}mine().forEach(g=>own[key(g)]=1);save();pay(v);V.col()}};
+let lots;
+V.auc=()=>{lots??=Array.from({length:3},()=>{const g=draw();return{g,p:(+g[4]+1)*30,max:(+g[4]+1)*(30+Math.random()*60),lead:false}});
+ view.innerHTML=`<button id="sell">Vendre mes doublons</button>`+lots.map((l,i)=>`<div class="row">${card(l.g)}<p>${l.p} pièces${l.lead?", tu mènes":""}</p><button data-b="${i}">${l.lead?"Remporter":"Enchérir +20"}</button></div>`).join("")+`<button id="new">Nouveaux lots</button>`;
+ $("sell").onclick=()=>{mine().forEach(g=>{const k=key(g);pay((own[k]-1)*(+g[4]+1)*10);own[k]=1});save();V.auc()};
+ $("new").onclick=()=>{lots=null;V.auc()};
+ view.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{const l=lots[b.dataset.b];
+  if(l.lead){if(coins<l.p)return;pay(-l.p);own[key(l.g)]=(own[key(l.g)]||0)+1;save();sync();lots.splice(b.dataset.b,1)}
+  else{if(coins<l.p+20){b.textContent="Pas assez de pièces";return}l.p+=20;if(l.p<l.max)l.p+=10;else l.lead=true}V.auc()})};
+const power=g=>20+ +g[4]*15+Math.floor(Math.random()*50);
+function fight(name,theirs){const a=mix(mine()).slice(0,3),b=mix(theirs).slice(0,3);let w=0;
+ const r=a.map((g,i)=>{const x=power(g),y=power(b[i]);if(x>y)w++;return`<div class="row">${esc(g[0])} (${x}) contre ${esc(b[i][0])} (${y}) ${x>y?"✅":"❌"}</div>`}).join("");
+ if(w>1)pay(100);view.innerHTML=`<h2>${w>1?"Victoire, +100 pièces":"Défaite"} contre ${esc(name)}</h2>${r}`}
+const need=()=>{if(mine().length<3){view.innerHTML="<p>Il te faut 3 cartes différentes. Ouvre un booster.</p>";return true}};
+V.match=()=>{view.innerHTML=`<button class="main" id="cb">Combat de cartes contre le robot</button><p></p><button class="main" id="qz">Duel de quiz</button>`;
+ $("cb").onclick=()=>need()||fight("le robot",mix(G).slice(0,3));$("qz").onclick=V.duel};
+// La Tour : combats à tour par tour avec un paquet de cartes
+let run=null;
+const CARTES={
+coup:["Coup",1,"6 dégâts",r=>hit(6)],
+garde:["Garde",1,"5 de blocage",r=>r.block+=5],
+double:["Double frappe",1,"2 fois 4 dégâts",r=>{hit(4);hit(4)}],
+massue:["Massue",2,"16 dégâts",r=>hit(16)],
+rempart:["Rempart",2,"13 de blocage",r=>r.block+=13],
+pioche:["Recharge",0,"Pioche 2 cartes",r=>piocher(2)],
+soin:["Potion",1,"Rend 6 PV, une fois par combat",r=>r.hp=Math.min(70,r.hp+6)],
+force:["Power-up",1,"+2 dégâts par frappe jusqu’à la fin du combat",r=>r.str+=2],
+stun:["Lag",1,"L’ennemi frappe 40 % moins fort pendant 2 tours",r=>r.weak=2]};
+const FOES=[["Bug rampant",34,7],["Pixel mort",46,9],["Virus",58,11],["Pare-feu",72,12],["Glitchor",105,14]];
+const info=k=>{if(CARTES[k])return CARTES[k];const g=find(k)||G[0],d=10+ +g[4]*2;return[g[0],2,`${d} dégâts et 4 de blocage`,r=>{hit(d);r.block+=4}]};
+function hit(n){const r=run;n+=r.str;const b=Math.min(r.eb,n);r.eb-=b;r.ehp-=n-b}
+function piocher(n){const r=run;while(n--){if(!r.draw.length){r.draw=mix(r.bin);r.bin=[]}if(r.draw.length)r.hand.push(r.draw.pop())}}
+function intent(){const r=run,a=FOES[r.floor][2],x=Math.random();r.next=x<.65?["a",a+(Math.random()*4|0)]:x<.85?["d",a]:["f",3]}
+function fightStart(){const r=run,f=FOES[r.floor];Object.assign(r,{ehp:f[1],eb:0,boost:0,weak:0,str:0,poison:0,thorns:0,regen:0,armor:0,draw:mix(r.deck),bin:[],hand:[],turns:0,state:"fight"});newTurn()}
+function newTurn(){const r=run;r.energy=3;r.block=r.armor;if(r.regen){r.hp=Math.min(70,r.hp+3);r.regen--}piocher(5);intent()}
+const degats=()=>Math.round((run.next[1]+run.boost)*(run.weak?.6:1));
+function endTurn(){if(anim)return;const r=run,hp=r.hp,[t,v]=r.next;
+ if(r.poison){r.ehp-=r.poison;r.poison--;if(r.ehp<=0){victoire();return tower()}}
+ if(t==="a"){if(!(cheat&&r.god))r.hp-=Math.max(0,degats()-r.block);navigator.vibrate?.(60);r.ehp-=r.thorns}
+ r.eb=t==="d"?v:0;if(t==="f")r.boost+=v;if(r.weak)r.weak--;
+ r.bin.push(...r.hand);r.hand=[];if(r.hp<=0)r.state="lost";else if(r.ehp<=0)victoire();else newTurn();
+ if(t==="a")effets("attaque",hp-r.hp?`-${hp-r.hp} PV`:"Bloqué !");else effets("charge",t==="d"?"🛡️":"💢")}
+function play(i){if(anim)return;const r=run,k=r.hand[i],c=info(k);if(c[1]>r.energy)return;const ehp=r.ehp;r.energy-=c[1];r.hand.splice(i,1);c[3](r);if(k!=="soin"&&k!=="overclock")r.bin.push(k);
+ if(r.ehp<=0)victoire();
+ effets(ehp>r.ehp?"coup":"buff",ehp>r.ehp?`-${ehp-r.ehp}`:"",k)}
+let anim=false;
+function effets(type,texte,k){anim=true;const a=view.querySelector(".arene"),m=a?.querySelector(".mob"),calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(a){if(k&&!calme)fx(k,a);const t=document.createElement("div");t.className="degat";t.textContent=texte;a.append(t);
+  if(type==="coup"){const s=document.createElement("div");s.className="slash";a.append(s);navigator.vibrate?.(40)}
+  if(!calme){if(type==="coup")m.animate([{filter:"brightness(3)",transform:"translateX(-18px) rotate(-10deg)"},{transform:"translateX(14px) rotate(8deg)"},{transform:"none"}],400);
+   else if(type==="attaque"){m.animate([{transform:"none"},{transform:"translateX(-90px) scale(1.3)"},{transform:"none"}],450);view.animate([{transform:"translateX(0)"},{transform:"translateX(-9px)"},{transform:"translateX(9px)"},{transform:"translateX(0)"}],{duration:250,delay:200})}
+   else if(type==="charge")m.animate([{transform:"scale(1)"},{transform:"scale(1.25)",filter:"brightness(1.8)"},{transform:"scale(1)"}],450)}}
+ setTimeout(()=>{anim=false;if(a?.isConnected)tower()},650)}
+// nouvelles cartes
+Object.assign(CARTES,{
+poison:["Virus",1,"5 de poison",r=>r.poison+=5],
+epines:["Pics",1,"Renvoie 4 dégâts",r=>r.thorns+=4],
+regen:["Nanobots",1,"+3 PV pendant 3 tours",r=>r.regen+=3],
+blindage:["Blindage",2,"+3 de blocage chaque tour",r=>{r.armor+=3;r.block+=3}],
+vampire:["Vol de vie",2,"9 dégâts, +4 PV",r=>{hit(9);r.hp=Math.min(70,r.hp+4)}],
+overclock:["Overclock",0,"+2 énergie, une fois",r=>r.energy+=2]});
+const DETAIL={coup:"Inflige 6 dégâts. La force s’ajoute à chaque frappe.",garde:"Ajoute 5 de blocage, perdu au début de ton prochain tour.",double:"Deux frappes de 4 : la force compte deux fois.",massue:"Une seule frappe de 16 dégâts.",rempart:"Ajoute 13 de blocage pour ce tour.",pioche:"Pioche 2 cartes, sans dépenser d’énergie.",soin:"Rend 6 PV (70 au maximum). Une fois par combat.",force:"+2 dégâts par frappe jusqu’à la fin du combat. Se cumule.",stun:"Les attaques ennemies font 40 % de dégâts en moins pendant 2 tours.",poison:"À la fin de ton tour, l’ennemi perd des PV égaux au poison, qui baisse ensuite de 1. Ignore son blocage.",epines:"Chaque attaque ennemie lui coûte 4 PV. Se cumule jusqu’à la fin du combat.",regen:"Rend 3 PV au début de chacun des 3 prochains tours.",blindage:"3 de blocage tout de suite, puis à chaque début de tour. Se cumule.",vampire:"Inflige 9 dégâts et te rend 4 PV.",overclock:"Donne 2 d’énergie pour ce tour. Une fois par combat."};
+function victoire(){const r=run;pay(30);if(r.floor===4){r.state="won";const day=new Date().toDateString();let d="";try{d=localStorage.getItem("pmb")}catch(e){}pay(200);r.prize=null;if(d!==day){try{localStorage.setItem("pmb",day)}catch(e){}r.prize=rnd(G.filter(g=>g[4]==4));gain(key(r.prize))}}
+ else{r.state="reward";r.choices=mix(Object.keys(CARTES).slice(2)).slice(0,3)}}
+// effets actifs
+function badges(r){const l=[[r.block,"🛡️ Blocage"],[r.str,"💪 Force"],[r.armor,"🧱 Blindage"],[r.thorns,"🌵 Pics"],[r.regen,"💚 Soin, tours"],[r.poison,"☠️ Poison ennemi"],[r.weak,"🐌 Lag, tours"],[r.boost,"💢 Rage ennemie"]].filter(x=>x[0]>0);return`<div class="badges">${l.map(x=>`<span>${x[1]} ${x[0]}</span>`).join("")}</div>`}
+// maintenir une carte : explication
+let long=false,minuteur;const bulle=document.createElement("div");bulle.id="bulle";bulle.hidden=true;document.body.append(bulle);
+function maintien(b,k){const stop=()=>{clearTimeout(minuteur);bulle.hidden=true};
+ b.onpointerdown=()=>{long=false;clearTimeout(minuteur);minuteur=setTimeout(()=>{long=true;const c=info(k);bulle.innerHTML=`<b>${c[0]}</b><br>Énergie : ${c[1]}<br>${DETAIL[k]||c[2]}`;bulle.hidden=false},400)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault()}
+// outils du mode test
+const outils=r=>`<div class="row">Mode admin<br><button data-t="kill">Vaincre l’ennemi</button><button data-t="hp">PV pleins</button><button data-t="nrj">+10 énergie</button><button data-t="god">Invincible : ${r.god?"oui":"non"}</button><button data-t="all">Toutes les cartes en main</button><button data-t="boss">Aller au boss</button></div>`;
+function testeur(){view.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const r=run,t=b.dataset.t;if(anim||!cheat)return;
+ if(t==="kill"){r.ehp=0;victoire()}else if(t==="hp")r.hp=70;else if(t==="nrj")r.energy+=10;else if(t==="god")r.god=!r.god;else if(t==="all")r.hand=Object.keys(CARTES);else{r.floor=4;fightStart()}tower()})}
+// personnage personnalisable
+const HEROS={
+peau:["Peau",["#f6c9a0","#e8a873","#c98a5a","#7a4a2b","#8fd36a","#9ec5ff","#f9e0c7","#5b3a29","#d9d0ff"]],
+yeux:["Yeux",["#14081f","#2f7de0","#2fa866","#d7304f","#a24ee0","#ffd84a"]],
+coiffe:["Coiffe",["Court","Long","Crête","Casque","Mage","Couronne","Cornes","Auréole","Audio","Afro","Toque","Bonnet","Pirate"]],
+poil:["Cheveux",["#5a2f16","#14081f","#ffd25a","#d7461f","#f27bd0","#4fd6ff","#ffffff","#2fa866","#8a3fd1","#9aa0a6"]],
+visage:["Visage",["Sourire","Décidé","Lunettes","Masque","Barbe","Endormi","Rieur","Cyclope"]],
+tenue:["Tenue",["#2f7de0","#d7304f","#2fa866","#8a3fd1","#333b4a","#f28c28","#f4f4f4","#d9a520","#0f7a55","#ff6fa5","#00a3a3","#8c5a2b"]],
+jambes:["Pantalon",["#3a2a4a","#14081f","#2f4a7a","#6b3412","#f4f4f4","#8a3fd1"]],
+motif:["Blason",["Uni","Étoile","Cœur","Éclair","Armure","Crâne","Flamme"]],
+cape:["Cape",["Aucune","#ffc832","#e0364f","#19b5c9","#f27bd0","#1c1440","#a24ee0","#2fa866","#f4f4f4"]],
+ailes:["Ailes",["Aucune","Ange","Chauve-souris","Fée","Mécaniques"]],
+arme:["Arme",["Épée","Hache","Baguette","Marteau","Manette","Arc","Lance","Sabre laser"]],
+ecu:["Bouclier",["#4f9dff","#ffc832","#e0364f","#2fd08a","#b56bff","#8a8f98","#ff7a1f"]],
+compa:["Compagnon",["Aucun","Slime","Chat","Fantôme","Dragon","Robot","Poussin","Renard"]],
+aura:["Aura",["Aucune","#ff5a7a","#5ad1ff","#9bd827","#a24ee0","#ffd84a"]],
+decor:["Décor",["Nuit","Forêt","Lave","Espace","Neige","Désert","Océan","Ville"]]};
+const DECORS=["#2a1450,#0f241d","#155e3b,#0b2a1c","#7a1a10,#2a0a14","#05061f,#3b1d63","#3a6ea5,#16324f","#f2a65a,#7a3a1f","#0a4d8c,#021b3a","#1b1f4a,#7a2a6a"];
+const DEF={peau:0,yeux:0,coiffe:0,poil:0,visage:0,tenue:0,jambes:0,motif:0,cape:1,ailes:0,arme:0,ecu:0,compa:0,aura:0,decor:0};
+let moi={...DEF,nom:""},acquis=[],slots=[],rayon="peau";
+try{const d=JSON.parse(localStorage.getItem("pmh2"));if(d){Object.assign(moi,d.moi);acquis=d.acquis||[];slots=Array.isArray(d.slots)?d.slots:[]}}catch(e){}
+const garder=()=>{try{localStorage.setItem("pmh2",JSON.stringify({moi,acquis,slots}))}catch(e){}};
+const fond=()=>`linear-gradient(${DECORS[moi.decor]})`;
+const prix=(k,i)=>["peau","poil","tenue","jambes","yeux"].includes(k)||i<3?0:i===HEROS[k][1].length-1?500:150;
+const ok=(k,i)=>!prix(k,i)||cheat||acquis.includes(k+i);
+const look=p=>{const l={...DEF};for(const [k,i] of Object.entries(p||{}))if(HEROS[k]&&HEROS[k][1][i]!==undefined&&ok(k,i))l[k]=i;return l};
+const PRESETS=[
+["Chevalier",{peau:1,yeux:1,coiffe:0,poil:0,visage:1,tenue:4,jambes:1,motif:0,cape:2,ailes:0,arme:0,ecu:0,compa:0,aura:0,decor:1}],
+["Mage",{peau:0,yeux:4,coiffe:1,poil:1,visage:0,tenue:3,jambes:5,motif:1,cape:1,ailes:0,arme:2,ecu:1,compa:2,aura:2,decor:0}],
+["Barbare",{peau:2,yeux:3,coiffe:2,poil:3,visage:1,tenue:1,jambes:3,motif:0,cape:0,ailes:0,arme:1,ecu:2,compa:0,aura:1,decor:2}],
+["Ninja",{peau:0,yeux:1,coiffe:0,poil:1,visage:2,tenue:6,jambes:1,motif:0,cape:0,ailes:0,arme:0,ecu:0,compa:1,aura:2,decor:0}],
+["Rôdeuse",{peau:3,yeux:2,coiffe:1,poil:2,visage:0,tenue:2,jambes:3,motif:0,cape:1,ailes:0,arme:0,ecu:1,compa:2,aura:0,decor:1}],
+["Prince doré",{peau:1,yeux:5,coiffe:0,poil:2,visage:0,tenue:7,jambes:2,motif:1,cape:1,ailes:1,arme:0,ecu:1,compa:0,aura:2,decor:0}],
+["Vampire",{peau:0,yeux:3,coiffe:2,poil:1,visage:1,tenue:4,jambes:1,motif:0,cape:2,ailes:2,arme:1,ecu:2,compa:0,aura:1,decor:2}],
+["Slime",{peau:4,yeux:0,coiffe:0,poil:5,visage:0,tenue:0,jambes:0,motif:2,cape:0,ailes:0,arme:2,ecu:2,compa:1,aura:0,decor:1}],
+["Cyborg",{peau:5,yeux:2,coiffe:2,poil:5,visage:1,tenue:4,jambes:4,motif:0,cape:0,ailes:0,arme:2,ecu:0,compa:0,aura:2,decor:0}]];
+function hero(r,l=moi){const v=k=>HEROS[k][1][l[k]],peau=v("peau"),poil=v("poil"),ye=v("yeux");
+ const coiffe=[P("M30 34Q28 8 52 12Q74 10 70 36L60 26L40 28Z",poil),P("M31 30Q28 8 50 10T69 30L76 62L65 58L64 28L36 28L35 58L24 62Z",poil),P("M43 24L46 0L52 12L58 2L58 24Z",poil),
+  P("M29 34Q29 8 50 8T71 34L62 30H38Z","#b8c4d0")+P("M46 8L50 0l4 8Z","#e0364f"),P("M24 30L58 0L68 26L78 32Z","#4b2a9a")+O(52,18,3,"#ffd84a"),P("M32 26V8l10 9 8-13 8 13 10-9v18Z","#ffd84a"),
+  P("M36 22Q18 20 22 2Q28 14 42 16ZM64 22Q82 20 78 2Q72 14 58 16Z","#f4ead0"),`<ellipse cx="50" cy="6" rx="18" ry="5" fill="none" stroke="#ffe27a" stroke-width="4"/>`+P("M32 30Q34 12 50 16Q68 12 68 30L58 24H42Z",poil),P("M29 34Q30 8 50 8T71 34","none")+O(30,36,8,"#e0364f")+O(70,36,8,"#e0364f"),P("M24 36Q8 14 28 6Q50 -4 72 6Q92 14 76 36Q66 20 50 20Q34 20 24 36Z",poil),P("M30 24Q24 4 40 8Q50 -4 60 8Q76 4 70 24Z","#f4f4f4")+P("M32 24h36v6H32Z","#d9d9d9"),P("M30 28Q30 6 50 6T70 28Z","#d7304f")+P("M29 26h42v7H29Z","#f4f4f4")+O(50,5,4,"#f4f4f4"),P("M22 26L50 2L78 26Q50 18 22 26Z","#232a3d")+O(50,14,3.5,"#f4f4f4")][l.coiffe];
+ const yeux=O(43,37,2.5,ye)+O(57,37,2.5,ye),bouche=P("M43 45q7 5 14 0","none");
+ const visage=[yeux+bouche,yeux+P("M38 30l10 4M62 30l-10 4M44 47h12","none"),O(42,37,7,"#bfe9ff")+O(58,37,7,"#bfe9ff")+P("M49 36h2","none")+yeux+bouche,yeux+P("M32 41h36l-6 13H38Z","#232a3d"),yeux+P("M33 42Q50 74 67 42L58 46H42Z",poil)+P("M44 47h12","none"),P("M39 37h8M53 37h8","none")+bouche,yeux+P("M42 44q8 10 16 0Z","#fff"),O(50,36,8,"#fff")+O(50,36,3.5,ye)+bouche][l.visage];
+ const blason=["",P("M50 58l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7Z","#ffd84a"),P("M50 74L41 65q-2-9 9-4 11-5 9 4Z","#ff5a7a"),P("M54 56L42 70h7l-3 12 13-17h-8Z","#fff06a"),P("M36 54h28L60 72H40Z","#b8c4d0")+O(34,56,7,"#b8c4d0")+O(66,56,7,"#b8c4d0"),O(50,64,9,"#f4f4f4")+O(46,63,2,"#14081f")+O(54,63,2,"#14081f")+P("M46 71h8","none"),P("M50 54Q62 68 54 80Q50 84 46 80Q38 68 50 54Z","#ff7a1f")+P("M50 66Q56 74 50 80Q44 74 50 66Z","#ffd84a")][l.motif];
+ const arme=[epee,P("M14 40L36 14l5 5-22 26Z","#8a4b25")+P("M28 6Q50 2 48 28L38 22L34 18Z","#b8c4d0"),P("M12 40L36 14l4 4-24 26Z","#6b3fa0")+P("M40 0l3 8 9 1-7 6 2 9-7-5-7 5 2-9-7-6 9-1Z","#ffe27a"),DESSINS.massue[1],P("M12 14h32q8 2 6 20-6 8-10-4H16q-4 12-10 4-2-18 6-20Z","#444c66")+O(18,22,4,"#fff")+O(40,22,4,"#ff5a7a"),P("M36 2Q62 24 36 46","none")+P("M36 2V46","none")+P("M14 24H48","none")+P("M48 24l-6-4v8Z","#e8f1ff"),P("M12 44L38 10","none")+P("M38 2l6 14-10-3Z","#e8f1ff"),P("M10 44l12-14 4 4-12 14Z","#444c66")+P("M24 32L46 6l4 4-22 26Z","#5ad1ff")][l.arme];
+ const compa=["",P("M2 122q0-24 14-24t14 24Z","#63d67a")+O(12,111,2,"#14081f")+O(21,111,2,"#14081f"),P("M4 122V100l7 7h9l7-7v22Z","#f0a040")+O(11,113,2,"#14081f")+O(21,113,2,"#14081f"),P("M3 110V90q13-22 26 0v20l-6-5-7 6-7-6Z","#eef4ff")+O(11,90,3,"#14081f")+O(21,90,3,"#14081f"),P("M8 92L0 74l18 12 14-10-6 20Z","#b02a3a")+P("M4 122q-2-30 14-30t12 18l-8 2v10Z","#e0475a")+O(19,101,2.5,"#ffd84a"),P("M4 122V96h24v26Z","#8a96a8")+O(11,106,3,"#5ad1ff")+O(21,106,3,"#5ad1ff")+P("M16 96V88","none")+O(16,87,2.5,"#ff5a7a"),O(16,112,10,"#ffd84a")+O(12,110,2,"#14081f")+O(20,110,2,"#14081f")+P("M14 114l2 3 2-3Z","#ff9a1f"),P("M3 122V96l9 8h8l9-8v26Z","#ff8a2a")+P("M10 122v-9q6 6 12 0v9Z","#fff")+O(11,111,2,"#14081f")+O(21,111,2,"#14081f")][l.compa];
+ const bouclier=r?.block||r?.voir?`<g transform="translate(-6 56) scale(1.1)">${ecu.replace("#4f9dff",v("ecu"))}</g>${r.block?`<text x="27" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#14081f">${r.block}</text>`:""}`:"";
+ return`<svg class="hero" viewBox="0 0 100 126" aria-label="Ton personnage">${l.aura?`<ellipse cx="50" cy="66" rx="48" ry="60" fill="${v("aura")}" opacity=".4"/>`:""}${r?.str?`<ellipse class="aura" cx="50" cy="65" rx="46" ry="58" fill="#ffd84a55"/>`:""}${AILES[l.ailes]||""}${l.cape?P("M34 52L14 106Q50 120 86 106L66 52Z",v("cape")):""}${P("M38 88h10v28H34v-6h4ZM52 88h10v22h4v6H52Z",v("jambes"))}${P("M34 52Q50 46 66 52L64 92H36Z",v("tenue"))}${blason}${P("M36 82h28v7H36Z","#8a4b25")}${O(50,35,19,peau)}${visage}${coiffe}<g transform="translate(64 40) scale(.8)">${arme}</g>${O(68,72,6,peau)}${bouclier}<g class="compa">${compa}</g></svg>`}
+const editeur=()=>`<div class="arene" style="background:${fond()}">${hero()}</div><button id="perso">Personnaliser mon héros</button><p></p>`;
+function brancher(){$("perso").onclick=()=>document.querySelector('[data-v="hero"]').click()}
+function presetsHtml(){return`<h3>Héros prêts à jouer</h3><div class="rayons">${PRESETS.map((p,i)=>`<button class="pre" data-pre="${i}">${hero(null,look(p[1]))}<span>${p[0]}</span></button>`).join("")}</div><h3>Mes héros</h3><div class="perso">${[0,1,2].map(n=>{const s=slots[n];return`<div class="row">${s?`<div class="pre-t">${hero(null,look(s.h))}</div><b>${esc(s.nom||"Sans nom")}</b><br>`:`<p>Emplacement ${n+1} vide</p>`}${s?`<button data-load="${n}">Charger</button>`:""}<button data-save="${n}">${s?"Écraser":"Enregistrer"}</button></div>`}).join("")}</div><h3>Personnaliser</h3>`}
+function vitrine(){const [nom,liste]=HEROS[rayon],couleur=x=>x[0]==="#";
+ view.innerHTML=`<div class="scene" style="background:${fond()}">${hero(rayon==="ecu"?{voir:1}:null)}<p>${esc(moi.nom||"Héros sans nom")}</p></div>
+ <input id="hn" maxlength="16" placeholder="Nom de ton héros" aria-label="Nom de ton héros" value="${esc(moi.nom)}"><button id="hasard">🎲 Au hasard</button>${presetsHtml()}
+ <div class="rayons">${Object.entries(HEROS).map(([k,x])=>`<button data-r="${k}" aria-pressed="${k===rayon}">${x[0]}</button>`).join("")}</div>
+ <div class="choix">${liste.map((x,i)=>{const p=prix(rayon,i),ok=!p||cheat||acquis.includes(rayon+i),look={...moi,[rayon]:i};return`<button data-i="${i}" aria-pressed="${moi[rayon]===i}">${rayon==="decor"?`<span class="pastille" style="background:linear-gradient(${DECORS[i]})"></span>`:hero(rayon==="ecu"?{voir:1}:null,look)}<span>${couleur(x)?`<i style="background:${x}"></i>`:x}</span>${ok?"":`<em>🔒 ${p}</em>`}</button>`}).join("")}</div><p id="msg" aria-live="polite"></p>`;
+ $("hn").onchange=()=>{moi.nom=$("hn").value.trim();garder();vitrine()};
+ $("hasard").onclick=()=>{for(const [k,x] of Object.entries(HEROS)){const libres=x[1].map((_,i)=>i).filter(i=>!prix(k,i)||cheat||acquis.includes(k+i));moi[k]=rnd(libres)}garder();vitrine()};
+ view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{rayon=b.dataset.r;vitrine()});
+ view.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{Object.assign(moi,look(PRESETS[b.dataset.pre][1]));garder();vitrine()});
+ view.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{const q=slots[b.dataset.load];if(!q)return;Object.assign(moi,look(q.h));if(q.nom)moi.nom=q.nom;garder();vitrine()});
+ view.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const h={};for(const k of Object.keys(HEROS))h[k]=moi[k];slots[b.dataset.save]={nom:moi.nom,h};garder();vitrine()});
+ let attente=null;view.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=prix(rayon,i);
+  if(p&&!cheat&&!acquis.includes(rayon+i)){if(coins<p){$("msg").textContent=`Il te manque ${p-coins} pièces.`;return}if(attente!==b){attente=b;$("msg").textContent=`Touche encore pour acheter (${p} pièces).`;return}pay(-p);acquis.push(rayon+i)}
+  moi[rayon]=i;garder();vitrine()})}
+// une animation par carte
+function fx(k,a){const h=a.querySelector(".hero"),vole=(e,images,delai=0,duree=500)=>{const d=document.createElement("div");d.className="fx";d.textContent=e;a.append(d);d.animate(images,{duration:duree,delay:delai,fill:"both",easing:"ease-in"})};
+ const p=(x,y,s=1,r=0,o=1)=>({transform:`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`,opacity:o}),fonce=()=>h.animate([p(0,0),p(45,0,1.1,8),p(0,0)],400);
+ if(k==="coup"){fonce();vole("🗡️",[p(-80,0),p(80,0,1.4,360)])}
+ else if(k==="double"){fonce();vole("🗡️",[p(-80,-30),p(80,10,1.2,360)],0,320);vole("🗡️",[p(-80,30),p(80,-10,1.2,-360)],220,320)}
+ else if(k==="massue"){fonce();vole("🔨",[p(70,-110,2,-90),p(70,10,2.2,60)])}
+ else if(k==="garde")vole("🛡️",[p(-70,0,3,0,0),p(-70,0,1.4)]);
+ else if(k==="rempart")[-110,-70,-30].forEach((x,i)=>vole("🧱",[p(x,90,1,0,0),p(x,25,1.2)],i*90,350));
+ else if(k==="soin")[-95,-65,-40].forEach((x,i)=>vole("💚",[p(x,40),p(x,-60,1.3,0,0)],i*100));
+ else if(k==="force"){h.animate([{filter:"none"},{filter:"brightness(1.8) drop-shadow(0 0 14px gold)"},{filter:"none"}],600);vole("💪",[p(-70,30,.5),p(-70,-40,1.8,0,0)])}
+ else if(k==="stun")vole("⚡",[p(70,-120,2),p(70,0,2.5)],0,300);
+ else if(k==="poison")[0,1,2].forEach(i=>vole("🧪",[p(-70,0),p(50+i*20,-20+i*20,1.3,360)],i*120,350));
+ else if(k==="epines")vole("🌵",[p(-70,90,.5),p(-70,0,2)]);
+ else if(k==="regen")[-100,-60,-20].forEach((x,i)=>vole("✨",[p(x,60),p(x+20,-60,1.4,180,0)],i*100));
+ else if(k==="blindage")vole("🔩",[p(-70,-100,1,0),p(-70,0,2.4,720)]);
+ else if(k==="vampire"){fonce();vole("🩸",[p(70,0,2),p(-70,0,1)],120)}
+ else if(k==="overclock")vole("⚡",[p(-70,40,.5),p(-70,-30,2.5,0,0)]);
+ else if(k==="pioche")[-25,25].forEach((x,i)=>vole("🃏",[p(0,-60,.5),p(x,110,1.4,x*8)],i*120))}
+// quiz contre l’IA
+function quizIA(){picking=true;view.innerHTML=`<h2>Quiz contre l’IA</h2><p>5 questions. Choisis ton adversaire.</p>`+[["Robot débutant",.4,20],["Robot confirmé",.6,50],["Robot expert",.85,100]].map((n,i)=>`<button class="main" data-ia="${i}" data-p="${n[1]}" data-g="${n[2]}">${n[0]} (${rkm?"ELO en jeu":"rien à gagner"})</button><p></p>`).join("");
+ view.querySelectorAll("[data-ia]").forEach(b=>b.onclick=()=>{const qs=Array.from({length:5},question),bot=qs.filter(()=>Math.random()<+b.dataset.p).length;
+  jouer(qs,s=>{const msg=RW(s>bot?1:s<bot?0:.5,{20:900,50:1100,100:1300}[b.dataset.g]);view.innerHTML=`<h2>${s>bot?"Victoire":s<bot?"Défaite":"Égalité"}</h2><p>Toi ${s}, IA ${bot}</p><p>${msg}</p><button class="main" id="re">Rejouer</button>`;$("re").onclick=quizIA;return false})})}
+// illustrations vectorielles originales
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#14081f" stroke-width="2" stroke-linejoin="round"/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#14081f" stroke-width="2"/>`;
+const epee=P("M42 4L48 6L47 12L28 31L23 26Z","#e8f1ff")+P("M17 24L31 38L27 40L15 28Z","#ffc832")+P("M20 32L24 36L16 43L12 40Z","#8a4b25");
+const ecu=P("M30 4L47 10Q47 32 30 41Q13 32 13 10Z","#4f9dff")+P("M30 10L40 14Q39 27 30 34Z","#bfe0ff");
+const AILES=["",
+P("M34 56Q4 30 4 60Q8 80 34 76Z","#f4f4f4")+P("M66 56Q96 30 96 60Q92 80 66 76Z","#f4f4f4"),
+P("M34 56L4 40L12 62L6 82L26 74L34 80Z","#4b2a9a")+P("M66 56L96 40L88 62L94 82L74 74L66 80Z","#4b2a9a"),
+P("M34 56Q6 24 10 56Q10 70 34 70Z","#bfe9ff")+P("M34 70Q12 80 22 92Q32 92 34 76Z","#e0c8ff")+P("M66 56Q94 24 90 56Q90 70 66 70Z","#bfe9ff")+P("M66 70Q88 80 78 92Q68 92 66 76Z","#e0c8ff"),
+P("M34 56L6 50L4 62L30 70Z","#8a96a8")+P("M30 70L6 76L8 88L34 78Z","#6a7688")+P("M66 56L94 50L96 62L70 70Z","#8a96a8")+P("M70 70L94 76L92 88L66 78Z","#6a7688")];
+const DESSINS={coup:["#8d1f3a",epee],garde:["#123f7a",ecu],double:["#7a1f6a",`<g transform="translate(-9)">${epee}</g><g transform="translate(69) scale(-1 1)">${epee}</g>`],
+massue:["#6b3412",P("M10 38L30 20L35 25L16 43Z","#b9783d")+P("M25 10L36 2L52 18L43 29Z","#b8c4d0")],rempart:["#35475a",P("M8 40V12h8v6h8v-6h12v6h8v-6h8v28Z","#aab7c4")+P("M25 40V30q5-7 10 0v10Z","#4a2f1d")],
+pioche:["#116149",P("M13 9l18-4 6 30-18 4Z","#fff")+P("M26 7l19 5-8 30-18-5Z","#ffe27a")],soin:["#8a2356",P("M24 6h12v9q11 6 9 17-3 10-15 10T15 32q-2-11 9-17Z","#cfeaff")+P("M18 27h24q2 12-12 12T18 27Z","#ff4f7b")],
+force:["#8a5a00",P("M30 2L47 21H38V42H22V21H13Z","#ffd84a")],stun:["#4b1f8a",P("M34 2L14 26h12l-4 17 24-27H33Z","#fff06a")]};
+Object.assign(DESSINS,{
+poison:["#2f5a12",O(30,24,13,"#9bd827")+O(24,21,3,"#14081f")+O(36,21,3,"#14081f")+P("M22 31h16","none")],
+epines:["#14532d",P("M30 3l6 13 15-5-8 14 9 11-16-2-6 10-6-10-16 2 9-11-8-14 15 5Z","#7ee0a0")],
+regen:["#0e5a6b",P("M24 7h12v10h10v12H36v10H24V29H14V17h10Z","#7df0ff")],
+blindage:["#2b2f55",ecu+O(30,21,6,"#ffd84a")],
+vampire:["#4a0a1c",P("M30 4Q48 27 40 36T20 36Q12 27 30 4Z","#ff2b55")+P("M23 29l4 8 3-7 3 7 4-8Z","#fff")],
+overclock:["#7a3b00",O(30,23,17,"#ffd84a")+P("M34 6L20 26h9l-3 14 15-20h-9Z","#ff6a1f")]});
+const dessin=k=>`<svg class="ico" viewBox="0 0 60 46" aria-hidden="true"><rect width="60" height="46" rx="6" fill="${DESSINS[k][0]}"/><path d="M30 23L0 0h16zM30 23L44 0h16zM30 23L60 34v12zM30 23L0 46V32z" fill="#fff2"/>${DESSINS[k][1]}</svg>`;
+const yeux=(y,c)=>O(38,y,8,"#fff")+O(62,y,8,"#fff")+O(40,y+1,3.5,c)+O(60,y+1,3.5,c)+P(`M27 ${y-13}L47 ${y-7}M73 ${y-13}L53 ${y-7}`,"none");
+const MONSTRES=[P("M20 40L4 24M22 58L3 60M26 74L10 92M80 40L96 24M78 58L97 60M74 74L90 92M40 24L32 6M60 24L68 6","none")+P("M50 18C86 20 88 80 50 90C12 80 14 20 50 18Z","#63c94a")+P("M50 62V88","none")+yeux(44,"#14081f"),
+P("M18 14h24v10h16V14h24v30h8v30H72v14H56V78H44v10H28V74H10V44h8Z","#e550c4")+yeux(48,"#38004a")+P("M34 66h32l-6 8-5-6-5 6-5-6-5 6Z","#fff"),
+P("M50 4l8 18 20-10-4 22 22 6-18 14 14 18-23 2 2 22-19-14-17 16-1-23-23 1 14-18L6 44l22-8-6-23 21 11Z","#9bd827")+yeux(48,"#2b4a00")+P("M36 66q14 12 28 0Z","#2b4a00"),
+P("M50 4C58 26 86 28 84 60C82 84 66 94 50 94S16 84 16 60C16 42 30 40 30 22C40 30 40 36 42 42C50 32 46 18 50 4Z","#ff7a1f")+P("M50 44c14 12 22 20 18 34-4 10-32 10-36 0-4-14 10-20 18-34Z","#ffd84a")+yeux(66,"#7a1500"),
+P("M22 30L6 2L38 20ZM78 30L94 2L62 20Z","#ffd84a")+P("M16 26L50 14L84 26L94 62L76 92L58 82L50 94L42 82L24 92L6 62Z","#d71f55")+yeux(46,"#ff0033")+P("M24 64H76L68 78L60 68L50 80L40 68L32 78Z","#fff")];
+const monstre=i=>`<svg class="mob" viewBox="0 0 100 100" aria-hidden="true">${MONSTRES[i%MONSTRES.length]}</svg>`;
+// duel de quiz entre amis
+let quizzes=[];
+function question(){const g=rnd(FAM()),k=rnd([1,2]),cat=x=>["Personnage","Studio","Console"].includes(x[3])?x[3]:"Jeu",t=cat(g),good=g[k];
+ const q={Jeu:["En quelle année est sorti","Qui a développé"],Personnage:["En quelle année est apparu","De quelle série vient"],Studio:["En quelle année a été fondé","De quel pays vient"],Console:["En quelle année est sortie la console","Qui fabrique la console"]}[t][k-1];
+ return{q:`${q} ${g[0]} ?`,good,o:mix([good,...mix([...new Set(G.filter(x=>cat(x)===t).map(x=>x[k]))].filter(x=>x!==good)).slice(0,3)])}}
+function jouer(qs,fin){picking=true;let i=0,s=0;const ask=()=>{const x=qs[i];
+ view.innerHTML=`<div id="quiz"><p>Question ${i+1} sur ${qs.length}. Score : ${s}</p><h2>${esc(x.q)}</h2>${x.o.map((o,n)=>`<button data-n="${n}">${esc(o)}</button>`).join("")}<p id="fb"></p></div>`;
+ const bs=view.querySelectorAll("[data-n]");bs.forEach(b=>b.onclick=()=>{bs.forEach(y=>y.disabled=true);const ok=x.o[b.dataset.n]===x.good;if(ok)s++;$("fb").textContent=ok?"Bonne réponse !":`Raté, c’était ${x.good}.`;i++;
+  setTimeout(async()=>{if(!view.contains(b))return;if(i<qs.length)return ask();try{if(await fin(s)!==false)quizAmis()}catch(e){view.innerHTML=`<p>Envoi impossible. Score : ${+s}</p>`}},1200)})};ask()}
+function quizAmis(){picking=true;if(!ready||!pseudo){view.innerHTML="<p>Choisis d’abord un pseudo dans l’onglet Amis (page publiée, connecté).</p>";return}
+ let seen=[];try{seen=JSON.parse(localStorage.getItem("pmq"))||[]}catch(e){}
+ const amis=players.filter(p=>p.id!==me&&friends.includes(p.id));
+ const rows=quizzes.map(x=>{const A=x.a===me,other=esc(A?x.bn:x.an);
+  if(x.sb==null)return`<div class="row">${A?`En attente de ${other}. Ton score : ${+x.sa}/5`:`<b>${other} te défie au quiz !</b><br><button data-r="${esc(x.id)}">Jouer</button>`}</div>`;
+  const moi=+(A?x.sa:x.sb),lui=+(A?x.sb:x.sa);if(moi>lui&&!seen.includes(x.id)){seen.push(x.id);pay(100);try{localStorage.setItem("pmq",JSON.stringify(seen))}catch(e){}}
+  return`<div class="row"><b>${moi>lui?"Victoire, +100 pièces":moi<lui?"Défaite":"Égalité"}</b> contre ${other} : ${moi} à ${lui}</div>`}).join("");
+ view.innerHTML=`<h2>Duel de quiz</h2>${amis.map(p=>`<div class="row">${esc(p.name)} <button data-q="${esc(p.id)}">Défier</button></div>`).join("")||"<p>Ajoute d’abord un ami dans l’onglet Amis.</p>"}${rows}`;
+ view.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const p=players.find(y=>y.id===b.dataset.q),qs=Array.from({length:5},question);jouer(qs,sa=>db.doc(`quiz/${me}-${Date.now()}`).set({a:me,an:pseudo,b:p.id,bn:p.name,qs,sa}))});
+ view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const x=quizzes.find(y=>y.id===b.dataset.r);jouer(x.qs,sb=>db.doc("quiz/"+x.id).update({sb}))})}
+function eventail(){const l=view.querySelectorAll(".hand .tc"),n=l.length,w=view.clientWidth||360,ov=n>1?Math.max(0,(n*104-w+48)/(n-1)):0;
+ l.forEach((b,i)=>{const d=i-(n-1)/2;b.style.cssText=`--a:${d*6}deg;--y:${d*d*4}px;margin-left:${i?-ov:0}px;z-index:${i}`;const c=info(run.hand[i]);b.classList.toggle("off",c[1]>run.energy);
+  maintien(b,run.hand[i]);b.onclick=()=>{if(long){long=false;return}if(b.classList.contains("sel"))return play(i);l.forEach(x=>x.classList.remove("sel"));b.classList.add("sel")}})}
+const carte=(k,attr,off)=>{const c=info(k);return`<button class="tc" ${attr} ${off?"disabled":""}><i>${c[1]}</i>${DESSINS[k]?dessin(k):art(find(k)||G[0])}<b>${esc(c[0])}</b><span>${c[2]}</span></button>`};
+function tower(){picking=true;const r=run;
+ if(!r){view.innerHTML=`<h2>La Tour</h2><p>Des étages sans fin, 70 PV. Chaque tour, tu as 3 d’énergie. Regarde ce que prépare l’ennemi, puis frappe ou bloque.</p>${editeur()}<button class="main" id="go2">Commencer l’ascension</button>`;
+  brancher();$("go2").onclick=()=>{run={inf:1,floor:0,hp:70,deck:["coup","coup","coup","coup","coup","garde","garde","garde","garde"]};fightStart();tower()};return}
+ if(r.state==="lost"||r.state==="won"){view.innerHTML=`<h2>${r.state==="won"?"Tour conquise, +200 pièces":`Game over à l’étage ${r.floor+1}`}</h2>${r.prize?card(r.prize):""}<p></p><button class="main" id="go2">Recommencer</button>`;$("go2").onclick=()=>{run=null;tower()};return}
+ if(r.state==="reward"){view.innerHTML=`<h2>Victoire, +30 pièces</h2><p>Ajoute une carte à ton paquet. Tu récupères aussi 12 PV.</p><div class="main-t">${r.choices.map(k=>carte(k,`data-k="${k}"`)).join("")}</div>`;
+  view.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{r.deck.push(b.dataset.k);r.floor++;r.hp=Math.min(70,r.hp+12);fightStart();tower()});return}
+ const f=FOES[r.floor],t=r.next[0];
+ view.innerHTML=`<div class="arene" style="background:${fond()}"><p>Étage ${r.floor+1}${r.inf?"":"/5"}</p><div class="duo">${hero(r)}${monstre(r.floor)}</div><h2>${f[0]}</h2><progress max="${f[1]}" value="${Math.max(0,r.ehp)}"></progress><p>${r.ehp} PV${r.eb?`, 🛡️ ${r.eb}`:""}</p><p class="intent">${t==="a"?`⚔️ Va attaquer : ${degats()}`:t==="d"?"🛡️ Va se protéger":"💢 Va se renforcer"}</p></div><p>❤️ ${r.hp}/70, 🛡️ ${r.block}, ⚡ ${r.energy}/3</p>${badges(r)}<progress max="70" value="${r.hp}"></progress><p>Touche une carte pour la lever, touche encore pour la jouer.</p><div class="hand">${r.hand.map(k=>carte(k,"",false)).join("")}</div><button class="main" id="end">Fin du tour</button>${cheat?outils(r):""}`;
+ eventail();testeur();$("end").onclick=endTurn}
+V.friends=()=>{if(!ready){view.innerHTML="<p>Les amis ne sont pas disponibles ici. Ouvre la page publiée en étant connecté.</p>";return}
+ view.innerHTML=`<input id="ps" maxlength="20" placeholder="Ton pseudo" value="${esc(pseudo)}"><button id="ok">Enregistrer</button>`+(players.filter(p=>p.id!==me).sort((a,b)=>friends.includes(b.id)-friends.includes(a.id)).map(p=>`<div class="row"><b>${esc(p.name)}</b>, ${p.cards.length} cartes<br><button data-a="${esc(p.id)}">${friends.includes(p.id)?"Retirer":"Ajouter en ami"}</button>${friends.includes(p.id)?`<button data-f="${esc(p.id)}">Défier</button>`:""}</div>`).join("")||"<p>Aucun autre joueur pour l’instant. Partage la page avec tes amis.</p>");
+ $("ok").onclick=()=>{pseudo=$("ps").value.trim();sync();$("ok").textContent="Enregistré"};
+ view.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.a;friends=friends.includes(id)?friends.filter(x=>x!==id):[...friends,id];sync();V.friends()});
+ view.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{cur="match";challenge(b.dataset.f)})};
+(async()=>{try{db=await window.claude?.use("db");const u=await window.claude?.use("user");me=await u?.id();if(!db||!me)return;
+ const s=await db.doc("players/"+me).get();if(s.exists){const d=s.data();pseudo=d.name||"";friends=[...(d.friends||[])];club=d.club||""}ready=true;sync();watch();
+ db.collection("players").onSnapshot(q=>{players=q.docs.map(d=>({...d.data(),id:d.id})).filter(p=>Array.isArray(p.cards));if(cur==="friends"&&document.activeElement?.id!=="ps")V.friends();if(cur==="club"&&document.activeElement?.id!=="cn")V.club()});if(cur==="friends")V.friends()}catch(e){}})();
+// illustrations originales : un décor par carte, une icône par genre
+function art(g){const I={Jeu:"00000000,01111110,11011111,10001101,11011111,11111111,11000011,00000000",Personnage:"00111100,01111110,01011010,01111110,00111100,11111111,10111101,00100100",Studio:"00011000,00111100,01111110,11111111,11011011,11111111,11011011,11000011",Console:"00000000,11111111,10000001,10111101,10111101,10000001,11111111,00100100",
+Tir:"00011000,01111110,01011010,11100111,11100111,01011010,01111110,00011000",RPG:"00000011,00000111,00001110,10011100,01111000,00110000,01101000,11000100",Puzzle:"11100000,11100000,00111000,00111000,00000111,11100111,11111100,00011100",Course:"11001100,11001100,10110011,10110011,11001100,10000000,10000000,10000000",Sport:"00111100,01011010,10011001,11111111,10011001,10011001,01011010,00111100",Horreur:"00111100,01111110,10011001,10011001,11111111,01100110,01111110,01010100",Aventure:"00111100,01000010,10001101,10011001,10110001,10100001,01000010,00111100",Plateforme:"00001110,00001110,00000000,00111000,00111000,00000000,11100000,11100000"};
+ const h=[...g[0]].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7),t=g[3].includes("RPG")?"RPG":g[3],rows=(I[t]||I.Jeu).split(","),c=(d,l,a=0)=>`hsl(${(h+a)%360} ${d}% ${l}%)`,p=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+ let s=[18,26,35,46].map((l,i)=>`<rect y="${i*6}" width="48" height="7" fill="${c(65,l,i*14)}"/>`).join("");
+ for(let i=0;i<16;i++)s+=`<rect x="${(h+i*13)%48}" y="${(h+i*i*5)%14}" width=".6" height=".6" fill="#fff"/>`;
+ s+=`<circle cx="${h%2?39:9}" cy="8" r="4" fill="${c(95,80,50)}"/>`;
+ s+=p(`0,28 0,${16+h%5} 11,11 22,21 33,${12+h%4} 48,20 48,28`,c(45,28,200))+p(`0,28 0,23 14,${18+h%3} 29,25 40,20 48,23 48,28`,c(50,18,160))+`<rect y="25" width="48" height="3" fill="${c(55,38,120)}"/>`;
+ const icon=(dx,dy,f)=>rows.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==="1")s+=`<rect x="${16+x*2+dx}" y="${7+y*2+dy}" width="2.05" height="2.05" fill="${f(y)}"/>`}));
+ icon(1,1,()=>"#0008");icon(0,0,y=>c(95,82-y*4,45));
+ for(let i=0;i<=+g[4];i++)s+=`<path d="M${3+i*3.4} 1.5l1.4 1.7-1.4 1.7-1.4-1.7z" fill="#ffd84a"/>`;
+ return`<svg class="art" viewBox="0 0 48 28" aria-hidden="true">${s}</svg>`}
+let market=[];const busy=new Set(),find=k=>G.find(g=>key(g)===k);
+const gain=k=>{own[k]=(own[k]||0)+1;save();sync()};
+function watch(){db.collection("quiz").onSnapshot(q=>{quizzes=q.docs.map(d=>({...d.data(),id:d.id})).filter(x=>(x.a===me||x.b===me)&&Array.isArray(x.qs)&&x.qs.every(y=>Array.isArray(y.o)))});db.collection("battles").onSnapshot(q=>{battles=q.docs.map(d=>({...d.data(),id:d.id})).filter(x=>(x.a===me||x.b===me)&&Array.isArray(x.ca));if(cur==="match"&&!picking)V.match()});db.collection("market").onSnapshot(q=>{market=q.docs.map(d=>({...d.data(),id:d.id})).filter(m=>find(m.k)&&m.p>0);
+ market.forEach(async m=>{if(!m.sold||busy.has(m.id))return;const ref=db.doc("market/"+m.id);busy.add(m.id);
+  try{if(m.b===me&&!m.got){await ref.update({got:true});pay(-m.p);gain(m.k)}else if(m.s===me&&m.got){await ref.delete();pay(+m.p)}}catch(e){}busy.delete(m.id)});
+ if(cur==="auc"&&document.activeElement?.tagName!=="SELECT"&&document.activeElement?.tagName!=="INPUT")V.auc()})}
+async function locked(id,fn){try{const ref=db.doc("market/"+id);if(!(await ref.acquire({holder:me,ttlMs:3000})).acquired)return;const s=await ref.get();if(s.exists)await fn(ref,s.data())}catch(e){}}
+V.auc=()=>{if(!ready||!pseudo){view.innerHTML="<p>Pour vendre ou acheter, choisis d’abord un pseudo dans l’onglet Amis (page publiée, connecté).</p>";return}
+ view.innerHTML=`<div class="row">Mettre en vente<select id="k">${mine().map(g=>`<option value="${esc(key(g))}">${esc(g[0])} ×${own[key(g)]}</option>`).join("")}</select><input id="p" type="number" min="1" value="50" aria-label="Prix de départ"><button id="put">Mettre aux enchères</button></div>`+(market.filter(m=>!m.sold).map(m=>`<div class="row">${card(find(m.k))}<p>Vendeur : ${esc(m.sn)}. ${+m.p} pièces${m.b===me?", tu mènes":m.b?", une offre":", aucune offre"}</p>${m.s!==me?`<button data-bid="${esc(m.id)}">Offrir ${m.b?+m.p+10:+m.p}</button>`:m.b?`<button data-sell="${esc(m.id)}">Accepter l’offre</button>`:`<button data-off="${esc(m.id)}">Retirer</button>`}</div>`).join("")||"<p>Aucune vente en cours.</p>");
+ $("put").onclick=async()=>{const k=$("k").value,p=Math.floor(+$("p").value);if(!own[k]||!(p>0))return;if(!--own[k])delete own[k];save();sync();$("p").blur();$("put").disabled=true;
+  try{await db.doc(`market/${me}-${Date.now()}`).set({s:me,sn:pseudo,k,p,b:""})}catch(e){gain(k);$("put").textContent="Vente impossible"}};
+ const on=(a,fn)=>view.querySelectorAll(`[data-${a}]`).forEach(x=>x.onclick=()=>locked(x.dataset[a],fn));
+ on("bid",async(ref,m)=>{const p=m.b?m.p+10:m.p;if(!m.sold&&m.b!==me&&coins>=p)await ref.update({p,b:me})});
+ on("sell",async(ref,m)=>{if(m.b)await ref.update({sold:true})});
+ on("off",async(ref,m)=>{if(!m.b){await ref.delete();gain(m.k)}})};
+const PKT=[{a:"#3b1fa0",b:"#1f4fd6",c:"#7a2bd6",x:"#e58a3a",tag:"TCG JEUX VIDÉO",s1:"BOOSTER D’EXTENSION",s2:"SÉRIE 1 : LES GARDIENS PIXEL",n:"1"},
+{a:"#5a0f2c",b:"#d71f55",c:"#ff8a3d",x:"#ffd84a",tag:"RÉTRO ANNÉES 80",s1:"BOOSTER THÉMATIQUE",s2:"SÉRIE 2 : L’ÂGE D’OR",n:"2",e:"🕹️",d:'<g fill="#ffd84a" shape-rendering="crispEdges"><rect x="9" y="47" width="2" height="2"/><rect x="15" y="47" width="2" height="2"/><rect x="10" y="49" width="6" height="2"/><rect x="9" y="51" width="8" height="2"/><rect x="54" y="47" width="2" height="2"/><rect x="60" y="47" width="2" height="2"/><rect x="55" y="49" width="6" height="2"/><rect x="54" y="51" width="8" height="2"/></g>'},
+{a:"#10265c",b:"#2f7de0",c:"#7fb2ff",x:"#e0243a",tag:"STUDIOS FRANÇAIS",s1:"BOOSTER THÉMATIQUE",s2:"SÉRIE 3 : FRENCH TOUCH",n:"3",e:"🥖",d:'<rect x="9" y="60" width="17" height="2.5" fill="#fff"/><rect x="26" y="60" width="18" height="2.5" fill="#fff" opacity=".6"/><rect x="44" y="60" width="17" height="2.5" fill="#e0243a"/>'},
+{a:"#0a3d22",b:"#2fa866",c:"#9be36a",x:"#ffb347",tag:"JEUX INDÉS",s1:"BOOSTER THÉMATIQUE",s2:"SÉRIE 4 : CRÉATEURS LIBRES",n:"4",e:"🎨",d:'<g shape-rendering="crispEdges"><rect x="10" y="48" width="3" height="3" fill="#ff7be0"/><rect x="14" y="54" width="3" height="3" fill="#ffd84a"/><rect x="56" y="48" width="3" height="3" fill="#4de2ff"/><rect x="52" y="55" width="3" height="3" fill="#fff"/></g>'},
+{a:"#3d1163",b:"#a24ee0",c:"#ff7be0",x:"#ffd84a",tag:"PERSONNAGES",s1:"BOOSTER THÉMATIQUE",s2:"SÉRIE 5 : LES HÉROS",n:"5",e:"🦸",d:'<g fill="#ffd84a"><polygon points="12,46 13,49 16,49 14,51 15,54 12,52 9,54 10,51 8,49 11,49"/><polygon points="58,50 59,53 62,53 60,55 61,58 58,56 55,58 56,55 54,53 57,53"/></g>'}];
+const ROBOT='<g shape-rendering="crispEdges"><rect x="33" y="43" width="6" height="5" fill="#d8b4ff"/><rect x="34" y="45" width="4" height="1.6" fill="#4de2ff"/><rect x="32" y="48" width="8" height="8" fill="#9a6be0"/><rect x="34" y="50" width="4" height="2" fill="#4de2ff"/><rect x="39" y="49" width="13" height="3" fill="#7d86c8"/><rect x="50" y="48" width="3" height="5" fill="#2b3a8c"/><circle cx="55" cy="50.5" r="3.2" fill="#fff"/><circle cx="55" cy="50.5" r="5" fill="#ff7be0" opacity=".45"/><rect x="32" y="56" width="3" height="7" fill="#7d4fc4"/><rect x="37" y="56" width="3" height="5" fill="#7d4fc4"/><rect x="37" y="61" width="5" height="2" fill="#7d4fc4"/><rect x="7" y="55" width="6" height="9" fill="#3a1d8f"/><rect x="8" y="52" width="4" height="4" fill="#3a1d8f"/><rect x="57" y="57" width="6" height="7" fill="#3a1d8f"/></g>';
+const packSvg=i=>{const p=PKT[(i??-1)+1]||PKT[0];return`<svg viewBox="0 0 70 96" width="100%" height="100%" aria-hidden="true" font-family="'Chakra Petch',system-ui,sans-serif"><defs><linearGradient id="pkb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.a}"/><stop offset=".55" stop-color="${p.b}"/><stop offset="1" stop-color="${p.c}"/></linearGradient><linearGradient id="pkf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".5" stop-color="${p.c}"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient><radialGradient id="pkg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#6ff0ff" stop-opacity=".8"/><stop offset="1" stop-color="${p.c}" stop-opacity="0"/></radialGradient><pattern id="pkc" width="2" height="5" patternUnits="userSpaceOnUse"><rect width="1" height="5" fill="#ffffff66"/></pattern></defs>
+<rect x="1" y="1" width="68" height="94" rx="3" fill="url(#pkb)" stroke="#e8f6ff" stroke-width="1"/>
+<rect x="1" y="1" width="68" height="5" rx="2" fill="url(#pkf)"/><rect x="1" y="1" width="68" height="5" fill="url(#pkc)"/><rect x="1" y="90" width="68" height="5" rx="2" fill="url(#pkf)"/><rect x="1" y="90" width="68" height="5" fill="url(#pkc)"/>
+<polygon points="3,26 3,34 20,30 20,24" fill="${p.x}"/><polygon points="67,26 67,34 50,30 50,24" fill="${p.x}"/>
+<polygon points="35,9 41,12 41,18 35,21 29,18 29,12" fill="#0b1b4d" stroke="#e8f6ff" stroke-width=".8"/><text x="35" y="17.2" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">P</text>
+<text x="35" y="28" text-anchor="middle" font-size="8.4" font-weight="700" fill="#fff" stroke="${p.x}" stroke-width=".25">PIXEL</text><text x="35" y="36" text-anchor="middle" font-size="8.4" font-weight="700" fill="#fff" stroke="${p.x}" stroke-width=".25">MASTERS</text><text x="35" y="40.5" text-anchor="middle" font-size="2.6" letter-spacing=".8" fill="#fff">${p.tag}</text>
+<circle cx="37" cy="52" r="15" fill="url(#pkg)"/>${p.e?`${p.d}<text x="35" y="59" text-anchor="middle" font-size="20">${p.e}</text>`:ROBOT}
+<path d="M9 69.5L12 66H58L61 69.5L58 73H12Z" fill="#0b1b4d" stroke="#e8f6ff" stroke-width=".8"/><text x="35" y="70.9" text-anchor="middle" font-size="3.6" font-weight="700" fill="#fff">5 CARTES PAR BOOSTER</text>
+<text x="6" y="80.5" font-size="4" font-weight="700" fill="#fff">${p.s1}</text><text x="6" y="85" font-size="2.6" fill="#fff" opacity=".85">${p.s2}</text>
+<polygon points="58,74 64.5,78.5 62,87 54,87 51.5,78.5" fill="#0b1b4d" stroke="#e8f6ff" stroke-width=".8"/><text x="58" y="78.6" text-anchor="middle" font-size="2" fill="#fff">SÉRIE</text><text x="58" y="83.4" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">${p.n}</text><text x="58" y="86" text-anchor="middle" font-size="1.8" fill="#fff">RARE</text></svg>`};
+
+V.club=()=>{if(!ready||!pseudo){view.innerHTML="<p>Choisis d’abord un pseudo dans l’onglet Amis (page publiée, connecté).</p>";return}
+ const all=[...players.filter(p=>p.id!==me),{id:me,name:pseudo,cards:Object.keys(own),club}],c={};
+ all.forEach(p=>{if(p.club)(c[p.club]??=[]).push(p)});
+ const score=l=>new Set(l.flatMap(p=>p.cards)).size;
+ view.innerHTML=(club?`<p>Ton club : <b>${esc(club)}</b></p><button id="quit">Quitter le club</button>`:`<input id="cn" maxlength="20" placeholder="Nom du nouveau club"><button id="make">Créer le club</button>`)+Object.entries(c).sort((a,b)=>score(b[1])-score(a[1])).map(([n,l],i)=>`<div class="row"><b>${i+1}. ${esc(n)}</b>, ${score(l)} cartes différentes<br>${l.map(p=>esc(p.name)).join(", ")}${club?"":`<br><button data-j="${esc(n)}">Rejoindre</button>`}</div>`).join("");
+ const set=n=>{club=n;sync();V.club()};
+ if(club)$("quit").onclick=()=>set("");else $("make").onclick=()=>{const n=$("cn").value.trim();if(n)set(n)};
+ view.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>set(b.dataset.j))};
+const baseCol=V.col;
+V.col=()=>{baseCol();let got=[];try{got=JSON.parse(localStorage.getItem("pms2"))||[]}catch(e){}
+ const m=mine(),n=c=>m.filter(g=>g[3]===c).length,boss=(()=>{try{return localStorage.getItem("pmb")?1:0}catch(e){return 0}})();
+ const all=c=>G.filter(g=>g[3]===c).length;
+ const S=[["Collectionneur : 75 cartes",m.length,75,300],["Maître Pixel : 120 cartes",m.length,120,1000],["Complétiste : toutes les cartes",m.length,G.length,5000],["Casting complet : tous les personnages",n("Personnage"),all("Personnage"),1500],["Musée complet : toutes les consoles",n("Console"),all("Console"),1500],["Panthéon : toutes les Légendes",m.filter(g=>g[4]==4).length,G.filter(g=>g[4]==4).length,2000],["Obsession : 25 fois la même carte",Math.max(0,...Object.values(own)),25,800],["Fortune : 10 000 pièces en poche",coins,10000,1000]];
+ const d=document.createElement("details");d.className="row";
+ d.innerHTML=`<summary>🏅 Succès (${got.length}/${S.length})</summary>`+S.map((s,i)=>`<p>${s[0]}<br><progress max="${s[2]}" value="${Math.min(s[1],s[2])}" style="width:100%"></progress>${got.includes(i)?"✅ Réclamé":s[1]>=s[2]?`<button data-s="${i}">Réclamer ${s[3]} pièces</button>`:`${s[1]} sur ${s[2]}`}</p>`).join("");
+ view.prepend(d);
+ d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const i=+b.dataset.s;got.push(i);try{localStorage.setItem("pms2",JSON.stringify(got))}catch(e){}pay(S[i][3]);V.col();view.querySelector("details").open=true})};
+// réserve de boosters : +1 toutes les 10 minutes, 10 au maximum
+const WAIT=600000;let st={n:10,t:Date.now()};try{st=JSON.parse(localStorage.getItem("pmt"))||st}catch(e){}
+function stock(){const now=Date.now(),k=Math.max(0,Math.floor((now-st.t)/WAIT));st.n=Math.min(10,st.n+k);st.t=st.n===10?now:st.t+k*WAIT;try{localStorage.setItem("pmt",JSON.stringify(st))}catch(e){}return st}
+function take(){if(cheat)return true;if(!stock().n){if(coins<100)return false;pay(-100);return true}st.n--;stock();tick();return true}
+function tick(){const b=$("go");if(!b)return;if(thI>=0){b.textContent=cheat?"Ouvrir le booster (∞)":`Ouvrir : ${TH[thI][0]} (🪙 ${TH[thI][1]})`;return}if(cheat){b.textContent="Ouvrir un booster (∞)";return}const s=stock(),r=Math.ceil((s.t+WAIT-Date.now())/1000),c=`${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`;
+ b.textContent=s.n?`Ouvrir un booster (${s.n}/10)${s.n<10?`, +1 dans ${c}`:""}`:coins>=100?`Acheter un booster (100 pièces), gratuit dans ${c}`:`Prochain booster dans ${c}`}
+setInterval(tick,500);
+let cheat=false;try{cheat=localStorage.getItem("pmx")==="1"}catch(e){}
+const baseOpen=V.open;
+V.admin=()=>{if(!OWN){view.innerHTML="<h2>Admin</h2><p>Réservé au propriétaire de la page.</p>";return}view.innerHTML="<h2>Admin</h2>";const d=document.createElement("details");d.className="row";d.open=true;
+ d.innerHTML=`<summary>Mode admin</summary><button id="codeok">${cheat?"Quitter le mode admin":"Valider"}</button>`;
+ view.append(d);
+ if(cheat){d.open=true;d.insertAdjacentHTML("beforeend",`<p>Outils admin</p><button id="t1">+10 000 pièces</button><button id="t2">Débloquer toutes les cartes</button><button id="t3">Réactiver les bonus du jour</button><button id="t4">Full Art aléatoire</button><button id="t5">Secrète aléatoire</button>`);
+  $("t1").onclick=()=>pay(10000);$("t2").onclick=()=>{G.forEach(g=>own[key(g)]||=1);save();sync();$("t2").textContent="Cartes débloquées"};
+  $("t3").onclick=()=>{try{localStorage.removeItem("pmb");localStorage.removeItem("pmd")}catch(e){}$("t3").textContent="Fait, recharge la page"}
+  const vr=v=>()=>{const g=rnd(G),k="vr:"+v+key(g);VAR[k]=(VAR[k]||0)+1;vsave();$(v==="fa"?"t4":"t5").textContent=g[0]};$("t4").onclick=vr("fa");$("t5").onclick=vr("sc")}
+ $("codeok").onclick=()=>{if(!OWN)return;cheat=!cheat;try{localStorage.setItem("pmx",cheat?"1":"0")}catch(e){}V.admin();tick()}};
+let battles=[],picking=false;
+function choose(title,done){picking=true;const sel=new Set();
+ view.innerHTML=`<p>${title}</p><div class="grid">${mine().map((g,i)=>`<button data-c="${i}">${esc(g[0])}<br>${R[g[4]][0]}</button>`).join("")}</div><p></p><button class="main" id="send">Choisis 3 cartes</button>`;
+ const m=mine();view.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const g=m[b.dataset.c];if(sel.has(g)){sel.delete(g);b.classList.remove("main")}else if(sel.size<3){sel.add(g);b.classList.add("main")}$("send").textContent=sel.size<3?`Choisis 3 cartes (${sel.size}/3)`:"Envoyer mon équipe"});
+ $("send").onclick=async()=>{if(sel.size<3)return;$("send").disabled=true;try{await done([...sel]);picking=false;V.match()}catch(e){$("send").textContent="Envoi impossible"}}}
+function challenge(id){const p=players.find(x=>x.id===id);if(!p||need())return;
+ choose(`Défi contre ${esc(p.name)}`,c=>db.doc(`battles/${me}-${Date.now()}`).set({a:me,an:pseudo,b:id,bn:p.name,ca:c.map(key)}))}
+V.match=()=>{picking=false;let seen=[];try{seen=JSON.parse(localStorage.getItem("pmw"))||[]}catch(e){}
+ const rows=battles.map(x=>{const A=x.a===me,other=esc(A?x.bn:x.an);
+  if(!x.pa)return`<div class="row">${A?`En attente de ${other}`:`<b>${other} te défie !</b><br><button data-r="${esc(x.id)}">Répondre</button>`}</div>`;
+  const w=x.pa.filter((v,i)=>v>x.pb[i]).length,l=x.pb.filter((v,i)=>v>x.pa[i]).length,res=w===l?0:(w>l)===A?1:-1;
+  if(res===1&&!seen.includes(x.id)){seen.push(x.id);pay(100);try{localStorage.setItem("pmw",JSON.stringify(seen))}catch(e){}}
+  const line=i=>{const me_=A?[x.ca[i],x.pa[i]]:[x.cb[i],x.pb[i]],it=A?[x.cb[i],x.pb[i]]:[x.ca[i],x.pa[i]],nom=k=>esc(find(k)?.[0]??"?");return`${nom(me_[0])} (${+me_[1]}) contre ${nom(it[0])} (${+it[1]})`};
+  return`<div class="row"><b>${res>0?"Victoire, +100 pièces":res<0?"Défaite":"Égalité"} contre ${other}</b><br>${[0,1,2].map(line).join("<br>")}<br><button data-d="${esc(x.id)}">Effacer</button></div>`}).join("");
+ view.innerHTML=(ready&&pseudo?`<h2>Batailles</h2>`+players.filter(p=>p.id!==me).map(p=>`<div class="row">${esc(p.name)} <button data-p="${esc(p.id)}">Défier</button></div>`).join("")+rows:"<p>Choisis un pseudo dans l’onglet Amis pour affronter des joueurs.</p>")+`<p></p><button id="cb">Entraînement contre le robot</button>`;
+ $("cb").onclick=()=>need()||fight("le robot",mix(G).slice(0,3));
+ const tw=document.createElement("button");tw.className="main";tw.textContent="La Tour : combats de cartes";tw.onclick=tower;view.prepend(tw);
+ const qa=document.createElement("button");qa.className="main";qa.textContent="Duel de quiz entre amis";qa.onclick=quizAmis;view.prepend(qa);
+ const ia=document.createElement("button");ia.className="main";ia.textContent="Quiz contre l’IA";ia.onclick=quizIA;view.prepend(ia);
+ view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>challenge(b.dataset.p));
+ view.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>db.doc("battles/"+b.dataset.d).delete().catch(()=>{}));
+ view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const x=battles.find(y=>y.id===b.dataset.r);if(need())return;
+  choose(`Réponds au défi de ${esc(x.an)}`,c=>db.doc("battles/"+x.id).update({cb:c.map(key),pa:x.ca.map(k=>power(find(k)||G[0])),pb:c.map(power)}))})};
+try{const today=new Date().toDateString();if(localStorage.getItem("pmd")!==today){localStorage.setItem("pmd",today);pay(100);$("coins").textContent+=" (dont 100 de bonus du jour)"}}catch(e){}
+V.hero=vitrine;
+const tabs=document.querySelectorAll("nav button");
+tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-pressed",x===t));cur=t.dataset.v;V[cur]();sync()});
+tabs[0].click();
+// écran titre
+const menu=document.createElement("div");menu.id="menu";
+const RAYS=`<g fill="#fff" opacity=".2"><path d="M60 175L-30 10L10 -20ZM60 175L35 -30L85 -30ZM60 175L130 -20L150 30Z"/></g>`;
+const inner=h=>h.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
+function bannieres(){
+ const A=[
+ ["🎁 Boosters","#ff7a1f","#a2123f",`<g transform="rotate(-8 60 100)">${P("M32 44h56v104H32Z","#2f7de0")}${P("M32 44l7-7 7 7 7-7 7 7 7-7 7 7 7-7 7 7v8H32Z","#fff")}${P("M60 76l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z","#ffd84a")}</g>${P("M92 52l22 6-10 40-22-6Z","#ffc832")}`],
+ ["🗂️ Collection","#2f7de0","#1c1470",[-26,-9,9,26].map((a,i)=>`<g transform="rotate(${a} 60 170)">${P("M38 70h44v66H38Z",["#8a9a93","#2fa866","#2f7de0","#a24ee0"][i])}${P("M60 88l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1Z","#ffd84a")}</g>`).join("")],
+ ["🔨 Enchères","#f0a010","#6b3412",`${P("M20 150h70v16H20Z","#6b3412")}<g transform="translate(-14 0) rotate(-30 66 70)">${P("M40 50h52v28H40Z","#8a4b25")}${P("M36 46h8v36h-8ZM88 46h8v36h-8Z","#b9783d")}${P("M62 78h8v62h-8Z","#b9783d")}</g>${O(96,150,13,"#ffd84a")}${O(96,150,8,"#f0a010")}${O(86,134,11,"#ffd84a")}${O(86,134,6,"#f0a010")}`],
+ ["⚔️ Combats","#d71f55","#2a0a3a",`<g transform="translate(8 28) scale(2.3)">${epee}</g><g transform="translate(112 28) scale(-2.3 2.3)">${epee}</g><g transform="translate(34 108) scale(.52)">${MONSTRES[3]}</g>`],
+ ["👥 Amis","#19b5c9","#0b3a66",`<g transform="translate(-6 46) scale(.66)">${inner(hero(null,look(PRESETS[0][1])))}</g><g transform="translate(126 46) scale(-.66 .66)">${inner(hero(null,look(PRESETS[1][1])))}</g>`],
+ ["🏆 Club","#2fa866","#0b3a2a",`${P("M36 44h48v32Q84 104 60 108Q36 104 36 76Z","#ffd84a")}${P("M36 52H22q-2 26 20 32","none")}${P("M84 52h14q2 26-20 32","none")}${P("M54 108h12v22H54Z","#f0a010")}${P("M38 130h44v14H38Z","#8a4b25")}${P("M60 58l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1Z","#fff")}`],
+ ["🧙 Héros","#a24ee0","#2a1450",`<ellipse cx="60" cy="110" rx="50" ry="70" fill="#fff" opacity=".18"/><g transform="translate(2 30) scale(1.14)">${inner(hero())}</g>`]];
+ return A.map((a,i)=>`<button class="bn" data-m="${i}" style="--c1:${a[1]};--c2:${a[2]}"><svg viewBox="0 0 120 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${RAYS}${a[3]}</svg><span>${a[0]}</span></button>`).join("")}
+const majMenu=()=>{menu.innerHTML=`<h2>PIXEL<br>MASTERS</h2><div class="ban">${bannieres()}</div>`};majMenu();
+document.body.append(menu);
+menu.onclick=e=>{const m=e.target.closest("[data-m]")?.dataset.m;if(!m)return;menu.hidden=true;if(m==="ia"){tabs[3].click();quizIA()}else if(m==="quiz"){tabs[3].click();quizAmis()}else if(m==="tour"){tabs[3].click();tower()}else tabs[+m].click();window.scrollTo(0,0)};
+const back=document.createElement("button");back.className="menubtn";back.textContent="☰ Menu";back.onclick=()=>{majMenu();menu.hidden=false;menu.scrollTop=0};document.body.append(back);
+// fiches des cartes
+const INFO=Object.fromEntries(`Tetris~Des pièces de quatre carrés tombent : complète des lignes pour les effacer.
+Minecraft~Un monde de blocs à miner et à bâtir librement, seul ou à plusieurs.
+Super Mario Bros.~Mario traverse le Royaume Champignon pour sauver la princesse Peach.
+Pac-Man~Avale les pastilles d’un labyrinthe en évitant quatre fantômes.
+The Legend of Zelda: Ocarina of Time~Le premier Zelda en 3D, où Link voyage entre enfance et âge adulte.
+Grand Theft Auto V~Trois braqueurs aux destins croisés dans la ville fictive de Los Santos.
+Elden Ring~Un vaste monde ouvert exigeant, dont le lore a été créé avec George R. R. Martin.
+The Witcher 3~Geralt recherche Ciri, sa fille adoptive, dans un monde en guerre.
+Doom~Un marine repousse des démons : un pionnier du jeu de tir à la première personne.
+Half-Life 2~Gordon Freeman rejoint la résistance contre un empire extraterrestre.
+Fortnite~Cent joueurs s’affrontent et construisent, jusqu’au dernier survivant.
+Pokémon Rouge et Vert~Les débuts de la série : capturer, élever et échanger des créatures.
+Portal~Des énigmes résolues en créant deux portails reliés entre eux.
+Hollow Knight~Un petit chevalier explore un royaume d’insectes en ruine.
+Stardew Valley~Reprends la ferme de ton grand-père et intègre la vie du village.
+Celeste~Madeline gravit une montagne et affronte ses propres angoisses.
+Hades~Zagreus tente de fuir les Enfers, encore et encore.
+Rocket League~Du football avec des voitures propulsées par des fusées.
+Among Us~Un équipage doit démasquer les imposteurs cachés parmi lui.
+Rayman~Un héros sans bras ni jambes apparentes, créé par Michel Ancel.
+Undertale~Un RPG où l’on peut finir l’aventure sans tuer personne.
+Limbo~Un garçon traverse un monde en noir et blanc rempli de pièges.
+Journey~Un voyageur traverse le désert vers une montagne lointaine.
+Terraria~Creuser, construire et combattre des boss dans un monde en 2D.
+Cuphead~Des combats de boss dessinés comme un dessin animé des années 1930.
+Braid~Une plateforme à énigmes où l’on manipule le temps.
+Trackmania~Des courses contre la montre sur des circuits créés par les joueurs.
+Outer Wilds~Explore un système solaire pris dans une boucle temporelle.
+Slay the Spire~Gravis une tour en construisant ton paquet de cartes.
+Balatro~Des mains de poker transformées par des jokers aux effets fous.
+The Last of Us~Joel escorte Ellie à travers des États-Unis ravagés par une infection.
+Red Dead Redemption 2~La fin d’une bande de hors-la-loi, vécue par Arthur Morgan.
+Skyrim~L’Enfant de dragon affronte le retour des dragons.
+God of War (2018)~Kratos et son fils Atreus voyagent dans la mythologie nordique.
+Baldur’s Gate 3~Un RPG au tour par tour fondé sur Donjons et Dragons.
+Overwatch~Deux équipes de héros aux pouvoirs complémentaires s’affrontent.
+League of Legends~Deux équipes de cinq tentent de détruire la base adverse.
+Counter-Strike~Terroristes contre antiterroristes, né d’un mod de Half-Life.
+Mario Kart 8~Des courses à carapaces avec des passages en antigravité.
+Animal Crossing: New Horizons~Aménage ton île déserte au rythme des saisons réelles.
+Resident Evil 4~Leon part sauver la fille du président dans un village hostile.
+Metal Gear Solid~Solid Snake s’infiltre sur une île, dans un jeu signé Hideo Kojima.
+Street Fighter II~Le jeu de combat qui a lancé la vague des duels en arcade.
+Final Fantasy VII~Cloud et ses alliés affrontent la Shinra puis Sephiroth.
+Dark Souls~Des combats difficiles et une histoire à reconstituer soi-même.
+BioShock~Une cité sous-marine, Rapture, a sombré dans le chaos.
+Mass Effect 2~Shepard recrute une équipe pour une mission quasi suicide.
+Life is Strange~Max découvre qu’elle peut remonter le temps.
+It Takes Two~Un couple changé en poupées doit coopérer ; se joue à deux.
+Clair Obscur: Expedition 33~Un RPG français : une expédition veut arrêter la Peintresse.
+Astro Bot~Un petit robot part secourir son équipage à travers les galaxies.
+Space Invaders~Repousse les vagues d’envahisseurs qui descendent vers toi.
+SimCity~Bâtis et gère une ville.
+The Sims~Dirige la vie quotidienne de personnages virtuels.
+World of Warcraft~Un jeu en ligne massif dans l’univers d’Azeroth.
+Shadow of the Colossus~Abats seize colosses pour sauver une jeune femme.
+Assassin’s Creed~Altaïr, assassin au temps des croisades.
+Super Mario Galaxy~Mario bondit de planète en planète en jouant avec la gravité.
+Dead Cells~Un roguelike d’action où l’on explore un château changeant.
+Valorant~Du tir tactique à cinq contre cinq, avec des agents à pouvoirs.
+Sekiro~Un shinobi au Japon féodal, centré sur la parade.
+Mario~Le plombier moustachu, apparu dans Donkey Kong sous le nom de Jumpman.
+Link~Le héros d’Hyrule, souvent vêtu de vert. Ce n’est pas lui qui s’appelle Zelda.
+Sonic~Le hérisson bleu ultrarapide, mascotte de Sega.
+Pikachu~La souris électrique, emblème de Pokémon.
+Lara Croft~Archéologue et aventurière britannique.
+Kratos~Guerrier spartiate devenu dieu de la guerre.
+Master Chief~Super-soldat en armure verte, héros de Halo.
+Samus Aran~Chasseuse de primes, l’une des premières grandes héroïnes du jeu vidéo.
+Donkey Kong~Le gorille qui lançait des tonneaux avant de devenir héros.
+Kirby~La boule rose qui avale ses ennemis et copie leurs pouvoirs.
+Solid Snake~Agent d’infiltration, connu pour sa boîte en carton.
+Crash Bandicoot~Marsupial déjanté créé par Naughty Dog.
+Geralt de Riv~Sorceleur créé par le romancier Andrzej Sapkowski.
+Cloud Strife~Mercenaire à l’épée gigantesque.
+Ryu~Artiste martial connu pour son Hadoken.
+Mega Man~Petit robot bleu qui copie les armes des boss vaincus.
+Nathan Drake~Chasseur de trésors à la langue bien pendue.
+Ellie~Survivante immunisée contre l’infection.
+Arthur Morgan~Bras droit de la bande de Dutch van der Linde.
+Steve~L’avatar cubique par défaut de Minecraft.
+GLaDOS~L’intelligence artificielle sarcastique d’Aperture Science.
+Gordon Freeman~Physicien muet armé d’un pied-de-biche.
+Agent 47~Tueur à gages au crâne rasé et au code-barres.
+Ezio Auditore~Noble florentin devenu maître assassin.
+Leon S. Kennedy~Policier débutant à Raccoon City, puis agent du gouvernement.
+Sephiroth~Ancien héros devenu l’ennemi de Cloud.
+Luigi~Le frère de Mario, plus grand et vêtu de vert.
+Bowser~Le roi des Koopas, rival éternel de Mario.
+Yoshi~Dinosaure vert que Mario chevauche.
+Princesse Zelda~La princesse d’Hyrule, qui donne son nom à la série.
+Aloy~Chasseuse dans un monde peuplé de machines.
+Joel~Contrebandier marqué par le deuil, protecteur d’Ellie.
+Nintendo~Fondée à Kyoto comme fabricant de cartes à jouer.
+Sega~Venue de l’arcade, devenue fabricant de consoles puis éditeur.
+Ubisoft~Éditeur français fondé par les frères Guillemot.
+Valve~Créateur de Half-Life et de la plateforme Steam.
+FromSoftware~Studio japonais de Dark Souls et Elden Ring.
+Rockstar Games~Éditeur de Grand Theft Auto et Red Dead.
+CD Projekt Red~Studio polonais de The Witcher et Cyberpunk 2077.
+Mojang~Le studio suédois de Minecraft.
+Naughty Dog~Créateur de Crash Bandicoot, Uncharted et The Last of Us.
+Blizzard~Studio de Warcraft, StarCraft et Diablo.
+id Software~Pionnier du tir en 3D avec Doom et Quake.
+Bethesda Softworks~Éditeur de la série The Elder Scrolls.
+BioWare~Studio canadien de Mass Effect et Dragon Age.
+Insomniac Games~Créateur de Ratchet & Clank et de Marvel’s Spider-Man.
+Larian~Studio belge de Divinity et Baldur’s Gate 3.
+Supercell~Studio finlandais de Clash of Clans.
+Epic Games~Créateur de Fortnite et du moteur Unreal.
+Remedy~Studio finlandais de Max Payne et Alan Wake.
+Arkane~Studio de Dishonored, né à Lyon.
+Dontnod~Studio parisien de Life is Strange.
+Rare~Studio britannique de GoldenEye 007 et Sea of Thieves.
+Bungie~Créateur de Halo et Destiny.
+Square Enix~Née de la fusion de Square et Enix.
+Riot Games~Studio de League of Legends et Valorant.
+Atari 2600~La console à cartouches qui a popularisé le jeu à la maison.
+NES (Famicom)~La console 8 bits qui a relancé le marché nord-américain.
+Mega Drive~La 16 bits de Sega, appelée Genesis en Amérique du Nord.
+Game Boy~La portable à piles rendue célèbre par Tetris.
+Super Nintendo~La 16 bits de Nintendo.
+PlayStation~La première console de Sony, sur CD.
+Nintendo 64~Une console 3D avec stick analogique.
+Dreamcast~La dernière console de Sega, avec modem intégré.
+PlayStation 2~La console la plus vendue de l’histoire à sa génération, lectrice de DVD.
+Xbox~La première console de Microsoft.
+GameCube~Le petit cube de Nintendo, à mini-disques.
+Nintendo DS~Une portable à deux écrans, dont un tactile.
+PSP~La première portable de Sony.
+Xbox 360~La console qui a popularisé le jeu en ligne et les succès.
+Wii~La console aux commandes par mouvements.
+PlayStation 3~La console de Sony avec lecteur Blu-ray.
+Nintendo Switch~Une console de salon qui devient portable.
+PlayStation 5~La console de Sony à manette DualSense.
+Steam Deck~Le PC portable de jeu de Valve.
+Nintendo Switch 2~La successeure de la Switch.`.split("\n").map(l=>l.split("~")));
+const fiche=document.createElement("dialog");fiche.style.cssText="max-width:340px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)";document.body.append(fiche);
+view.addEventListener("click",e=>{const n=e.target.closest(".c")?.querySelector("b")?.textContent;if(!n)return;
+ fiche.innerHTML=`<h2>${n}</h2><p>${INFO[n]||""}</p><p><a style="color:inherit" target="_blank" rel="noopener" href="https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}">Chercher sur Wikipédia</a></p><form method="dialog"><button>Fermer</button></form>`;fiche.showModal()});
+
+// ---- extras : onglet Quêtes + succès, présentoir de boîtes, Devine le jeu dans Combats
+let th=null,arming=false,thI=-1;
+const day=()=>new Date().toDateString();
+let Q={d:"",b:0,v:0,n:0,c:[]};try{Q=JSON.parse(localStorage.getItem("pmqj"))||Q}catch(e){}
+const qs=()=>{if(Q.d!==day())Q={d:day(),b:0,v:0,n:Object.keys(own).length,c:[]};return Q};
+const qsave=()=>{try{localStorage.setItem("pmqj",JSON.stringify(Q))}catch(e){}};qs();
+let S={b:0,v:0,g:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem("pmst")))}catch(e){}
+const ssave=()=>{try{localStorage.setItem("pmst",JSON.stringify(S))}catch(e){}};
+const rar2=()=>{const p=(th||G).filter(g=>g[4]==2);return rnd(p.length?p:G.filter(g=>g[4]==2))};
+function pick(p){let n=Math.random()*100,r=0;while(r<4&&n>=R[r][2])n-=R[r++][2];for(;r>=0;r--){const c=p.filter(g=>+g[4]===r);if(c.length)return rnd(c)}return rnd(p)}
+const d0=draw;draw=()=>th?pick(th):d0();
+const tk0=take;take=()=>{const ok=th?true:tk0();if(ok){qs().b++;S.b++;qsave();ssave()}return ok};
+const vi0=victoire;victoire=function(){qs().v++;S.v++;qsave();ssave();return vi0.apply(this,arguments)};
+const TH=[["Rétro années 80",120,g=>+g[1]<1990&&!["Studio","Console","Personnage"].includes(g[3]),"#d71f55","#6b1230","🕹️"],["Studios français",150,g=>g[3]=="Studio"&&g[2]=="France","#2f7de0","#14306b","🥖"],["Indés",150,g=>["Dead Cells","Celeste","Hades","Undertale","Stardew Valley","Braid","Hollow Knight","Cuphead","Among Us","Limbo","Fez","Journey","Terraria","Disco Elysium","Return of the Obra Dinn","Balatro","Ori and the Blind Forest","Factorio"].includes(g[0]),"#2fa866","#0e4a2c","🎨"],["Personnages",120,g=>g[3]=="Personnage","#a24ee0","#4a1a6b","🦸"]];
+const boite=(c1,c2,e)=>`<svg viewBox="0 0 70 96" aria-hidden="true"><rect x="2" y="2" width="66" height="92" rx="4" fill="${c1}" stroke="#10231c" stroke-width="3"/><rect x="2" y="2" width="10" height="92" fill="${c2}"/><rect x="18" y="12" width="44" height="44" rx="3" fill="${c2}"/><text x="40" y="44" text-anchor="middle" font-size="28">${e}</text><rect x="18" y="64" width="44" height="7" fill="#fff"/><rect x="18" y="76" width="28" height="5" fill="#fff" opacity=".6"/><rect x="50" y="76" width="12" height="12" fill="#ffd84a"/></svg>`;
+const sty=document.createElement("style");sty.textContent=`.pack{background:none;border-top:0}.shelf{display:flex;gap:12px;overflow-x:auto;padding:14px 10px 6px;margin-bottom:14px;border-bottom:14px solid #8a4b25;border-radius:8px;background:#0003}.shelf button{flex:none;width:86px;background:none;border:0;box-shadow:none;padding:0 0 8px;font-size:11px;text-align:center;color:var(--ink);transition:transform .15s}.shelf button:hover,.shelf button:focus-visible{transform:translateY(-8px)}.shelf button:active{transform:none}.shelf svg{width:72px;height:98px;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 0 #0006)}.shelf span{display:block}`;document.head.append(sty);
+const op2=V.open;
+V.open=()=>{if(!arming){th=null;thI=-1}arming=false;op2();
+ const s=document.createElement("div");s.className="shelf";
+ s.innerHTML=[["Classique","Prix normal","#ffc832","#8a5a00","🎮"],...TH.map(t=>[t[0],`🪙 ${t[1]}`,t[3],t[4],t[5]])].map((b,i)=>`<button data-b="${i-1}">${boite(b[2],b[3],b[4])}<b>${b[0]}</b><span>${b[1]}</span></button>`).join("");
+ view.prepend(s);
+ s.querySelectorAll("[data-b]").forEach(b=>{if(+b.dataset.b===thI){b.style.outline="3px solid #ffd84a";b.style.outlineOffset="2px"}});
+ s.onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;thI=+b.dataset.b;arming=true;V.open()};
+ const go=$("go"),orig=go.onclick,pk=view.querySelector(".pack");
+ const launch=()=>{if(go.disabled)return;if(thI<0){orig();return}const t=TH[thI],pool=G.filter(t[2]);if(!pool.length)return;
+  if(!cheat&&coins<t[1]){const o=go.textContent;go.textContent="Pas assez de pièces";setTimeout(()=>{if(go.isConnected&&!go.disabled)go.textContent=o},1500);return}
+  if(!cheat)pay(-t[1]);th=pool;orig();th=null};
+ go.onclick=launch;tick();
+ if(pk){pk.style.cursor="pointer";pk.setAttribute("role","button");pk.tabIndex=0;pk.onclick=launch;pk.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")launch()};pk.insertAdjacentHTML("afterend",'<p style="grid-column:1/-1;text-align:center;font-size:12px;margin:0">Touche le booster pour l’ouvrir</p>')}};
+const rt=`<p><button id="xb">← Retour</button></p>`,hook=()=>$("xb").onclick=()=>V.match();
+const X={g(){picking=true;let n=0,pts=0,cr=0;const m0=EG<1050?2:EG<1250?1:0,pool=G.filter(g=>!["Studio","Console","Personnage"].includes(g[3])&&+g[4]>=m0);
+ const round=()=>{const a=rnd(pool),ch=mix([a,...mix(pool.filter(x=>x!==a)).slice(0,3)]),re=new RegExp(a[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),
+  C=[`Genre : ${a[3]}`,`Sorti en ${a[1]}`,`Créé par ${a[2]}`,(INFO[a[0]]||"").replace(re,"…")].filter(Boolean);let k=1,fin=false;const s0=Date.now();
+  const clues=()=>C.slice(0,k).map((c,i)=>`<div class="row">Indice ${i+1} : ${esc(c)}</div>`).join("");
+  view.innerHTML=`${lb("g")}${gaugeHTML(EG)}<h2>Devine le jeu, manche ${n+1}</h2><div id="dc">${clues()}</div><p id="dm">Plus tu trouves vite, plus tu gagnes d’ELO.</p>`+ch.map((c,i)=>`<button class="main" data-c="${i}">${esc(c[0])}</button><p></p>`).join("")+`<button id="xb">Arrêter</button>`;
+  const iv=setInterval(()=>{if(fin||!$("dc"))return clearInterval(iv);if(k<C.length){k++;$("dc").innerHTML=clues()}else{clearInterval(iv);setTimeout(()=>end(false,"Temps écoulé."),5000)}},5000);
+  const end=(ok,txt)=>{if(fin||!$("dm"))return;fin=true;clearInterval(iv);const w=ok?Math.max(3,Math.round(25-(Date.now()-s0)/1000)):-10;const og=EG;setE(w,"g");gaugeFx(og,EG);pts+=w;if(ok){S.g++;cr++;ssave()}$("dm").textContent=ok?`Bravo ! +${w} ELO`:`${txt} C’était ${a[0]}. -10 ELO`;view.querySelectorAll("[data-c]").forEach(b=>b.disabled=true);
+   setTimeout(()=>{if(!$("dm"))return;n++;round()},1800)};
+  view.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>end(ch[b.dataset.c]===a,"Raté."));$("xb").onclick=()=>{fin=true;clearInterval(iv);V.match()}};
+ round()}};
+
+let FO={};try{FO=JSON.parse(localStorage.getItem("pmf"))||{}}catch(e){}
+const sfo=()=>{try{localStorage.setItem("pmf",JSON.stringify(FO))}catch(e){}};
+sty.textContent+=`.c.f{border-color:#8ee6ff;box-shadow:0 0 12px 2px #8ee6ff}.c.f:not(.l){background:linear-gradient(135deg,#d8f5ff,#ffd9f2,#e1ffd6);color:#10231c}.c.f::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fffc 50%,transparent 60%) 200% 0/250% 100%;animation:shine 3s infinite}`;
+const c3=V.col;V.col=()=>{c3();const ks=Object.keys(FO).map(find).filter(Boolean),d=document.createElement("details");d.open=true;d.innerHTML=`<summary><h2 style="display:inline-block;margin:8px 0">✨ Brillantes (${ks.length}/${G.length})</h2></summary>`+(ks.length?`<div class="grid">${ks.map(g=>card(g).replace('class="c','class="c f')).join("")}</div>`:"<p>Aucune pour l’instant : environ 1 carte sur 12 est brillante.</p>");view.append(d)};
+let EQ=1000,EG=1000;try{const o=+(localStorage.getItem("pmelo")||1000);EQ=+(localStorage.getItem("pmeq")||o);EG=+(localStorage.getItem("pmeg")||o)}catch(e){}
+const FAM=()=>{const m=EQ<1050?2:EQ<1250?1:0;return G.filter(g=>+g[4]>=m)};
+const RG=[[0,"⚪ Fer"],[500,"🥉 Bronze"],[750,"🥈 Argent"],[1050,"🥇 Or"],[1300,"💠 Platine"],[1550,"💚 Émeraude"],[1800,"💎 Diamant"],[2050,"🔮 Maître"],[2350,"🔥 Grand maître"],[2700,"👑 Légende"]];
+const rinf=e=>{let i=0;while(RG[i+1]&&e>=RG[i+1][0])i++;const lo=RG[i][0],hi=RG[i+1]?.[0];return{i,n:RG[i][1],p:hi?Math.round((e-lo)/(hi-lo)*100):100}};
+const rang=e=>rinf(e).n;
+sty.textContent+=`.gj{background:#10231c;color:#fff;border:3px solid #ffd84a;border-radius:12px;padding:10px;margin:10px 0}.gt{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}.gb{height:16px;background:#0008;border-radius:8px;overflow:hidden;border:2px solid #fff4}.gf{height:100%;background:linear-gradient(90deg,#ffd84a,#f0a010);box-shadow:0 0 10px #ffd84a}.gm{min-height:22px;margin:6px 0 0;font-weight:700;color:#ffd84a;text-align:center}.gm.pop{animation:pop .6s}@keyframes pop{from{transform:scale(.4);opacity:0}60%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.gf{transition:none!important}.gm.pop{animation:none}}`;
+const gaugeHTML=e=>{const r=rinf(e);return`<div class="gj"><div class="gt"><span id="gn">${r.n}</span><span id="ge">${e} ELO</span></div><div class="gb"><div class="gf" id="gf" style="width:${r.p}%"></div></div><p class="gm" id="gm"></p></div>`};
+function gaugeFx(o,n){const a=rinf(o),b=rinf(n),f=$("gf"),ge=$("ge"),gn=$("gn"),gm=$("gm");if(!f)return;const up=n>=o,c=up?"linear-gradient(90deg,#7dffb0,#2fa866)":"linear-gradient(90deg,#ff9aa8,#e0364f)";
+ f.style.transition="none";f.style.width=a.p+"%";f.style.background=c;f.offsetWidth;
+ const go=(w,ms)=>{f.style.transition=`width ${ms}ms ease-out`;f.style.width=w+"%"},t0=Date.now();
+ const cnt=()=>{const k=Math.min(1,(Date.now()-t0)/900);if(ge.isConnected)ge.textContent=Math.round(o+(n-o)*k)+" ELO";if(k<1)requestAnimationFrame(cnt)};cnt();
+ gm.textContent=`${up?"+":""}${n-o} ELO`;gm.style.color=up?"#7dffb0":"#ff9aa8";gm.className="gm pop";
+ if(b.i===a.i)go(b.p,800);
+ else{go(up?100:0,450);setTimeout(()=>{if(!f.isConnected)return;f.style.transition="none";f.style.width=(up?0:100)+"%";gn.textContent=b.n;f.offsetWidth;go(b.p,450);gm.textContent=up?`⬆️ Promotion : ${b.n} !`:`⬇️ Rétrogradé : ${b.n}`;gm.className="gm pop"},480)}}
+let rkm=false;const RW=()=>"";
+const setE=(d,m)=>{if(m==="q")EQ=Math.max(0,EQ+d);else EG=Math.max(0,EG+d);try{localStorage.setItem(m==="q"?"pmeq":"pmeg",m==="q"?EQ:EG)}catch(e){}sync()};
+V.match=()=>{picking=false;view.innerHTML=`<h2>Combats</h2><p>Quiz : ${rang(EQ)}, ${EQ} ELO<br>Devine le jeu : ${rang(EG)}, ${EG} ELO</p><button class="main" id="mt">♾️ La Tour</button><p></p><button class="main" id="mq">❓ Quiz classé</button><p></p><button class="main" id="mg">🔍 Devine le jeu classé</button>`;
+ $("mt").onclick=()=>tower();$("mq").onclick=X.qz;$("mg").onclick=X.g};
+X.qz=()=>{picking=true;let streak=0,tmr;const nxt=()=>{const q=question(),lim=Math.max(5,Math.min(15,Math.round(15-(EQ-1000)/80))),s=Date.now();let fin=false;
+ view.innerHTML=`${lb("q")}${gaugeHTML(EQ)}<p>Série : ${streak}. Temps : <span id="tl">${lim}</span> s</p><h2>${esc(q.q)}</h2>`+q.o.map((o,n)=>`<button class="main" data-n="${n}">${esc(o)}</button><p></p>`).join("")+`<p id="fb"></p><button id="xb">Arrêter</button>`;
+ const end=ok=>{if(fin||!$("fb"))return;fin=true;clearInterval(tmr);const d=ok?10+Math.min(streak,10):-12;streak=ok?streak+1:0;const og=EQ;setE(d,"q");gaugeFx(og,EQ);$("fb").textContent=`${ok?"Bonne réponse !":"Raté, c’était "+q.good+"."} ${d>0?"+":""}${d} ELO`;view.querySelectorAll("[data-n]").forEach(b=>b.disabled=true);setTimeout(()=>{if($("fb"))nxt()},1300)};
+ tmr=setInterval(()=>{if(!$("tl"))return clearInterval(tmr);const r=Math.ceil(lim-(Date.now()-s)/1000);$("tl").textContent=Math.max(0,r);if(r<=0)end(false)},250);
+ view.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>end(q.o[b.dataset.n]===q.good));$("xb").onclick=()=>{fin=true;clearInterval(tmr);V.match()}};nxt()};
+X.cl=k=>{const t=k==="tour",f=k==="g"?"elog":"elo",ps=players.filter(p=>p[f]!=null&&p.id!==me);ps.push({id:me,name:pseudo||"Moi",elo:EQ,elog:EG,best:S.best||0});const row=(p,v)=>`<div class="row"><b>${esc(p.name||"?")}</b>${p.id===me?" (toi)":""} : ${v}</div>`;
+ view.innerHTML=(t?`<h2>Classement de la Tour</h2>`+ps.filter(p=>p.best).sort((a,b)=>b.best-a.best).slice(0,20).map((p,i)=>row(p,`${i+1}. étage ${p.best}`)).join(""):`<h2>Classement ${k==="g"?"Devine le jeu":"Quiz"}</h2>`+ps.sort((a,b)=>b[f]-a[f]).slice(0,20).map((p,i)=>row(p,`${i+1}. ${rang(p[f])}, ${p[f]}`)).join(""))+rt;$("xb").onclick=()=>t?tower():V.match()};
+const fs0=fightStart;fightStart=()=>{const n=run.floor;if(run.inf&&!FOES[n])FOES[n]=["Boss "+(n+1),105+30*(n-4),14+((n-4)/2|0)];fs0()};
+const vi2=victoire;victoire=function(){if(run.inf&&run.floor>=4){qs().v++;S.v++;S.best=Math.max(S.best||0,run.floor+1);qsave();ssave();sync();pay(30);run.state="reward";run.choices=mix(Object.keys(CARTES).slice(2)).slice(0,3);return}return vi2.apply(this,arguments)};
+const tw0=tower;tower=function(){if(run&&run.inf&&run.state==="lost"&&run.floor+1>(S.best||0)){S.best=run.floor+1;ssave();sync()}tw0();if(!run||run.state==="lost")view.insertAdjacentHTML("afterbegin",lb("tour"))};
+const lb=k=>{const t=k==="tour",f=k==="g"?"elog":"elo",v=p=>t?p.best:p[f],ps=players.filter(p=>p.id!==me&&v(p)!=null&&(!t||p.best));ps.push({id:me,name:pseudo||"Moi",elo:EQ,elog:EG,best:S.best||0});ps.sort((a,b)=>v(b)-v(a));const r=ps.map((p,i)=>[p,i+1]),top=r.slice(0,5),m=r.find(x=>x[0].id===me);if(m&&m[1]>5)top.push(m);
+ return`<div class="row"><b>🏅 Classement ${t?"de la Tour":k==="g"?"Devine le jeu":"Quiz"}</b>`+top.map(([p,i])=>`<br>${i}. ${esc(p.name||"?")}${p.id===me?" (toi)":""} : ${t?"étage "+p.best:rang(v(p))+", "+v(p)}`).join("")+`</div>`};
+let inTr=false,trades=[];const trB=new Set(),nm=k=>find(k)?.[0]||k,rm=k=>{if(own[k]>1)own[k]--;else delete own[k];save();sync()};
+const f2=V.friends;V.friends=()=>{f2()};
+menu.addEventListener("click",()=>inTr=false,true);
+const wt=setInterval(()=>{if(!ready)return;clearInterval(wt);db.collection("trades").onSnapshot(q=>{trades=q.docs.map(d=>({...d.data(),id:d.id}));trades.forEach(async x=>{if(x.from!==me||trB.has(x.id)||!["accepted","refused"].includes(x.st))return;trB.add(x.id);try{await db.doc("trades/"+x.id).update({st:"done"});gain(x.st==="accepted"?x.want:x.give)}catch(e){trB.delete(x.id)}});if(inTr&&cur==="echanges"&&!document.activeElement?.matches?.("select"))X.tr()})},500);
+X.tr=()=>{inTr=true;const fr=players.filter(p=>p.id!==me&&friends.includes(p.id)),inc=trades.filter(x=>x.to===me&&x.st==="open"),n=trades.filter(x=>x.from===me&&x.st==="open").length,opt=a=>a.map(k=>`<option value="${esc(k)}">${esc(nm(k))}</option>`).join("");
+ view.innerHTML=`<h2>Échanges</h2>`+(inc.map(x=>`<div class="row"><b>${esc(x.fn)}</b> offre <b>${esc(nm(x.give))}</b> contre ta carte <b>${esc(nm(x.want))}</b><br><button data-a="${x.id}" ${own[x.want]?"":"disabled"}>Accepter</button><button data-r="${x.id}">Refuser</button></div>`).join("")||"<p>Aucune proposition reçue.</p>")+(n?`<p>${n} proposition(s) en attente.</p>`:"")+(fr.length?`<h3>Proposer un échange</h3><select id="tf">${fr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select><p>Je donne</p><select id="tg">${opt(Object.keys(own))}</select><p>Je veux</p><select id="tw"></select><p></p><button class="main" id="tp">Proposer</button>`:"<p>Ajoute des amis dans l’onglet Amis.</p>");
+ const fw=()=>{const p=fr.find(x=>x.id===$("tf")?.value);if($("tw"))$("tw").innerHTML=opt(p?.cards||[])};
+ if($("tf")){fw();$("tf").onchange=fw;$("tp").onclick=async()=>{const give=$("tg").value,want=$("tw").value,to=$("tf").value;if(!give||!want||!own[give])return;rm(give);await db.doc(`trades/${me}-${Date.now()}`).set({from:me,fn:pseudo,to,give,want,st:"open"});X.tr()}}
+ view.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const x=trades.find(t=>t.id===b.dataset.a);if(!x||!own[x.want])return;rm(x.want);gain(x.give);await db.doc("trades/"+x.id).update({st:"accepted"})});
+ view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>db.doc("trades/"+b.dataset.r).update({st:"refused"}));
+ };
+V.quetes=()=>{const q=qs(),n=Object.keys(own).length,L=[["Ouvre 2 boîtes",q.b,2,40],["Vaincs 2 ennemis dans la Tour",q.v,2,60],["Découvre 3 nouvelles cartes",n-q.n,3,50]],
+ A=[["Première carte",n,1],["Collectionneur",n,50],["Grand collectionneur",n,200],["Légende trouvée",G.filter(g=>g[4]==4&&own[key(g)]).length,1],["Ouvreur de boîtes",S.b,10],["Maître des boîtes",S.b,50],["Chasseur de monstres",S.v,10],["Détective du jeu",S.g,10]];
+ view.innerHTML=`<h2>Quêtes du jour</h2>`+L.map((l,i)=>{const p=Math.min(l[1],l[2]),ok=p>=l[2],d=q.c.includes(i);return`<div class="row"><b>${l[0]}</b> (${p}/${l[2]})<br><progress max="${l[2]}" value="${p}"></progress><br><button data-i="${i}" ${!ok||d?"disabled":""}>${d?"Récupérée":`Récupérer 🪙 ${l[3]}`}</button></div>`}).join("")
+ +`<h2>Succès</h2>`+A.map(a=>{const p=Math.min(a[1],a[2]);return`<div class="row">${p>=a[2]?"🏆":"🔒"} <b>${a[0]}</b> (${p}/${a[2]})<br><progress max="${a[2]}" value="${p}"></progress></div>`}).join("");
+ view.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(q.c.includes(i))return;q.c.push(i);qsave();pay(L[i][3]);V.quetes()})};
+const nb=document.querySelector("nav button").cloneNode(true);nb.removeAttribute("data-v");nb.innerHTML="📜<br>Quêtes";nb.setAttribute("aria-pressed","false");document.querySelector("nav").append(nb);
+nb.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x===nb));cur="quetes";picking=false;V.quetes();sync()};
+tabs.forEach(x=>x.addEventListener("click",()=>nb.setAttribute("aria-pressed","false")));
+const b0=bannieres;bannieres=()=>b0()+`<button class="bn" data-m="quetes" style="--c1:#ffb300;--c2:#7a2e12"><svg viewBox="0 0 120 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${RAYS}${P("M30 40h60v110H30Z","#fff3c4")}${P("M24 34h72v12H24ZM24 144h72v12H24Z","#c98a3a")}${P("M40 66h40M40 82h40M40 98h26","none")}${P("M60 112l6 13 14 2-10 10 3 14-13-8-13 8 3-14-10-10 14-2Z","#ffd84a")}</svg><span>📜 Quêtes</span></button>`;majMenu();
+const mo=menu.onclick;menu.onclick=e=>{if(e.target.closest("[data-m]")?.dataset.m==="quetes"){menu.hidden=true;nb.click();window.scrollTo(0,0);return}mo(e)};
+
+const colFr=V.col;V.col=()=>{colFr();
+ let cl=[];try{cl=JSON.parse(localStorage.getItem("pmfr"))||[]}catch(e){}
+ const D=[1970,1980,1990,2000,2010,2020],dc=g=>Math.max(1970,Math.floor(+g[1]/10)*10),d=document.createElement("details");d.style.marginTop="12px";
+ d.innerHTML="<summary><b>📅 Frise des jeux vidéo</b></summary><p>Complète chaque décennie pour gagner des pièces.</p>"+D.map(s=>{const l=G.filter(g=>isFinite(+g[1])&&dc(g)===s).sort((a,b)=>a[1]-b[1]),o=l.filter(g=>own[key(g)]).length,ok=l.length>0&&o===l.length,r=100+10*l.length;
+  return`<details style="margin-top:8px"><summary><b>Années ${s}</b> : ${o}/${l.length} ${ok?"🏆":""}<br><progress max="${l.length||1}" value="${o}"></progress></summary><p style="font-size:12px;line-height:1.5">${l.map(g=>own[key(g)]?`✅ ${g[1]} ${esc(g[0])}`:`❓ ${g[1]} ???`).join("<br>")}</p>${ok?`<button data-fs="${s}" data-r="${r}" ${cl.includes(s)?"disabled":""}>${cl.includes(s)?"Récupérée":"Récupérer 🪙 "+r}</button>`:""}</details>`}).join("");
+ d.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{const s=+b.dataset.fs;if(cl.includes(s))return;cl.push(s);try{localStorage.setItem("pmfr",JSON.stringify(cl))}catch(e){}pay(+b.dataset.r);b.disabled=true;b.textContent="Récupérée"});
+ (view.querySelector("details")||view).append(d)};
+// classeur façon JCC : 9 pochettes par page
+const colCl=V.col;let clP=0,clF="",clQ="",clS="num",clO="",clG="",clD="";document.head.insertAdjacentHTML("beforeend",`<style>.clas{position:relative;background:linear-gradient(135deg,#1d2f6b,#10183a);border-radius:14px;padding:14px 12px 12px 30px;box-shadow:0 8px 20px #0006,inset 0 0 0 3px #ffd84a66}.clas::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:12px;background:radial-gradient(circle,#e3e7f0 0 5px,#6c7487 6px 7px,transparent 8px) 0 0/12px 56px repeat-y}.clsh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#ffffff1f;border-radius:8px;padding:6px;animation:clpg .3s}@keyframes clpg{from{opacity:0;transform:translateX(16px)}}.clpk{min-height:0!important;padding:4px!important;border-width:3px!important;border-radius:8px!important;cursor:pointer;overflow:hidden;text-align:center}.clpk b{font-size:10px;margin:2px 0;line-height:1.1}.clpk small{font-size:9px}.clpk.e{border:2px dashed #ffffff55!important;background:#0003;color:#ffffffaa;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:5/7;cursor:default;box-shadow:none;animation:none;font-size:11px}.clnv{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px}@media(prefers-reduced-motion:reduce){.clsh{animation:none}}</style>`);
+V.col=()=>{if(cur==="quetes"){V.quetes();return}colCl();const g0=$("l");if(!g0)return;[...view.children].find(x=>x.tagName==="DETAILS"&&x.firstElementChild?.textContent.startsWith("🏅"))?.remove();$("f")?.remove();$("n")?.remove();const b=document.createElement("div");g0.replaceWith(b);let sx=0;b.style.touchAction="pan-y";b.ontouchstart=e=>{sx=e.target.closest("input,select")?null:e.touches[0].clientX};b.ontouchend=e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)<50)return;$(dx<0?"cln":"clp")?.click()};
+ const nz=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),opt=(L,v)=>L.map(o=>`<option value="${o[0]}" ${v===o[0]?"selected":""}>${o[1]}</option>`).join("");
+ b.innerHTML=`<input id="clq" type="search" placeholder="🔎 Chercher : nom, studio, année…" value="${esc(clQ)}"><div style="display:flex;gap:6px;margin-top:6px"><select id="clf">${opt([["","Toutes les cartes"],["Jeu","Jeux"],["Personnage","Personnages"],["Studio","Studios"],["Console","Consoles"]],clF)}</select><select id="cls">${opt([["num","Tri : numéro"],["name","Tri : nom A-Z"],["yup","Tri : année ↑"],["ydn","Tri : année ↓"],["rar","Tri : rareté"],["qty","Tri : doublons"]],clS)}</select></div><select id="clo" style="margin-top:6px">${opt([["","Possédées et manquantes"],["own","Possédées seulement"],["miss","Manquantes seulement"]],clO)}</select><div style="display:flex;gap:6px;margin-top:6px"><select id="clg">${opt([["","Tous les genres"],...[...new Set(G.map(g=>g[3]))].filter(x=>!["Personnage","Studio","Console"].includes(x)).sort((a,c)=>a.localeCompare(c,"fr")).map(x=>[x,x])],clG)}</select><select id="clk">${opt([["","Toutes les décennies"],...[1970,1980,1990,2000,2010,2020].map(d=>[String(d),`Années ${d}`])],clD)}</select></div><div id="clres"></div>`;
+ const render=()=>{const q=nz(clQ.trim()),has=x=>own[key(x[0])],flt=g=>!clF||(clF==="Jeu"?!["Personnage","Studio","Console"].includes(g[3]):g[3]===clF);
+  let all=G.map((g,i)=>[g,i+1]).filter(x=>flt(x[0]));
+  if(clO==="own")all=all.filter(has);if(clO==="miss")all=all.filter(x=>!has(x));
+  if(clG)all=all.filter(x=>x[0][3]===clG);if(clD)all=all.filter(x=>isFinite(+x[0][1])&&Math.max(1970,Math.floor(+x[0][1]/10)*10)===+clD);
+  if(q)all=all.filter(x=>has(x)&&nz([x[0][0],x[0][1],x[0][2],x[0][3],R[x[0][4]][0]].join(" ")).includes(q));
+  const S={name:(a,c)=>a[0][0].localeCompare(c[0][0],"fr"),yup:(a,c)=>a[0][1]-c[0][1],ydn:(a,c)=>c[0][1]-a[0][1],rar:(a,c)=>c[0][4]-a[0][4]||a[1]-c[1],qty:(a,c)=>own[key(c[0])]-own[key(a[0])]};
+  if(S[clS])all=[...all.filter(has).sort(S[clS]),...all.filter(x=>!has(x))];
+  const pages=Math.max(1,Math.ceil(all.length/9));clP=Math.min(clP,pages-1);
+  const sl=all.slice(clP*9,clP*9+9),have=all.filter(has).length;
+  $("clres").innerHTML=`<p>📒 Classeur : ${have} sur ${all.length}${q&&!all.length?" · Aucune carte trouvée (seules tes cartes sont cherchées)":""}</p><div class="clas"><div class="clsh">${sl.map(([g,n])=>own[key(g)]?`<div class="c clpk${g[4]==4?" l":""}" data-n="${n}" style="--r:${R[g[4]][1]}">${art(g)}<b>${esc(g[0])}</b><small>${own[key(g)]>1?" ×"+own[key(g)]:""}</small></div>`:`<div class="clpk e">❓</div>`).join("")}</div></div><div class="clnv"><button id="clp" ${clP?"":"disabled"}>◀</button><span>Page ${clP+1} / ${pages}</span><button id="cln" ${clP<pages-1?"":"disabled"}>▶</button></div><input id="clr" type="range" min="1" max="${pages}" value="${clP+1}" style="padding:0;border:0"><div id="cld" style="margin-top:12px"></div>`;
+  $("clp").onclick=()=>{clP--;render()};$("cln").onclick=()=>{clP++;render()};$("clr").onchange=e=>{clP=+e.target.value-1;render()};
+  $("clres").querySelectorAll("[data-n]").forEach(e=>e.onclick=()=>{const g=G[+e.dataset.n-1];$("cld").innerHTML=card(g,` ×${own[key(g)]}`)})};
+ $("clq").oninput=e=>{clQ=e.target.value;clP=0;render()};$("clf").onchange=e=>{clF=e.target.value;clP=0;render()};$("cls").onchange=e=>{clS=e.target.value;clP=0;render()};$("clo").onchange=e=>{clO=e.target.value;clP=0;render()};$("clg").onchange=e=>{clG=e.target.value;clP=0;render()};$("clk").onchange=e=>{clD=e.target.value;clP=0;render()};
+ render()};
+document.head.insertAdjacentHTML("beforeend",`<style>.c.cy,.c.cy.l{background:repeating-linear-gradient(90deg,#27d9ff0d 0 1px,transparent 1px 16px),radial-gradient(circle at 85% 0,#17406055,transparent 55%),linear-gradient(180deg,#0e1420,#070a11)!important;color:#d6e2ee!important;border:3px solid var(--r);box-shadow:0 0 14px color-mix(in srgb,var(--r) 60%,transparent),inset 0 0 22px #000a;padding:9px;text-align:left}.c.cy b{color:#7af3ff;text-shadow:0 0 8px #19d3ff99;font-size:13px;line-height:1.15;text-transform:uppercase;margin-bottom:3px}.c.cy .ty{font-size:10px;line-height:1.35;color:#a7bccd}.c.cy .ty i{font-style:normal;color:#5fe0ee;font-weight:700}.c.cy .fr{margin-top:7px;padding:3px;border-radius:8px;background:var(--r)}.c.cy.l .fr{background:linear-gradient(135deg,#8ff3ff,#ff9ecb,#ffe27a,#8ff3ff)}.c.cy .fr svg.art{border:0;margin:0;border-radius:5px;width:100%}.c.cy em{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding:6px 4px;border:1px solid var(--r);border-radius:6px;background:#ffffff0d;color:var(--r);text-shadow:0 0 8px var(--r);text-transform:uppercase;letter-spacing:.5px;font-size:11px}.c.cy .d{color:#bccbda;font-size:11px}</style>`);
+const qsq=V.quetes;V.quetes=()=>{qsq();const keep=[...view.childNodes];colCl();const det=[...view.children].find(x=>x.tagName==="DETAILS"&&x.firstElementChild?.textContent.startsWith("🏅"));view.replaceChildren(...keep);if(!det)return;
+ const fr=[...det.children].find(x=>x.tagName==="DETAILS"&&x.firstElementChild?.textContent.includes("📅"));
+ view.prepend(Object.assign(document.createElement("details"),{hidden:true}));
+ [...det.children].filter(x=>x.tagName==="P").forEach(p=>{p.className="row";p.style.margin="10px 0 0";view.append(p)});
+ if(fr){fr.className="row";view.append(fr)}};
+if(cur==="open")V.open();
+// onglets Échanges et Paramètres
+let SET={th:"auto",vib:true};try{Object.assign(SET,JSON.parse(localStorage.getItem("pmset")))}catch(e){}
+const setSave=()=>{try{localStorage.setItem("pmset",JSON.stringify(SET))}catch(e){}};
+const applySet=()=>{const r=document.documentElement;SET.th==="auto"?r.removeAttribute("data-theme"):r.dataset.theme=SET.th};applySet();
+const vb=navigator.vibrate?.bind(navigator);if(vb)try{navigator.vibrate=(...a)=>SET.vib?vb(...a):false}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>.row [aria-pressed=true]{background:var(--gold);color:#1b1038}</style>`);
+V.params=()=>{view.innerHTML=`<h2>Paramètres</h2><div class="row"><b>Thème</b><br>${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(t=>`<button data-th="${t[0]}" aria-pressed="${SET.th===t[0]}">${t[1]}</button>`).join("")}</div><div class="row"><b>Vibrations</b><br><button id="vb" aria-pressed="${SET.vib}">${SET.vib?"Activées":"Désactivées"}</button></div>${ready?`<div class="row"><b>Pseudo</b><br><input id="pp" maxlength="20" placeholder="Ton pseudo" value="${esc(pseudo)}"><button id="pk">Enregistrer</button></div>`:""}<div class="row"><b>Données</b><br><button id="rz">Réinitialiser la progression</button><p id="rzm"></p></div>`;
+ view.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{SET.th=b.dataset.th;setSave();applySet();V.params()});
+ $("vb").onclick=()=>{SET.vib=!SET.vib;setSave();V.params()};
+ if($("pk"))$("pk").onclick=()=>{pseudo=$("pp").value.trim();sync();$("pk").textContent="Enregistré"};
+ let ask=false;$("rz").onclick=()=>{if(!ask){ask=true;$("rz").textContent="Confirmer : tout effacer";$("rzm").textContent="Cartes, pièces et quêtes seront supprimées sur cet appareil.";return}Object.keys(localStorage).filter(k=>k.startsWith("pm")).forEach(k=>localStorage.removeItem(k));location.reload()}};
+const b1=bannieres;bannieres=()=>b1()+`<button class="bn" data-m="echanges" style="--c1:#19b5c9;--c2:#0b3a66"><svg viewBox="0 0 120 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${RAYS}<g transform="rotate(-12 40 110)">${P("M18 70h44v66H18Z","#ffd84a")}</g><g transform="rotate(12 80 110)">${P("M58 80h44v66H58Z","#a24ee0")}</g>${P("M24 40h66l-12-12M96 52H30l12 12","none")}</svg><span>🔁 Échanges</span></button><button class="bn" data-m="params" style="--c1:#8a9a93;--c2:#1c1c3a"><svg viewBox="0 0 120 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${RAYS}${[0,45,90,135].map(a=>`<g transform="rotate(${a} 60 100)">${P("M52 56h16v88H52Z","#cfd6e4")}</g>`).join("")}${O(60,100,34,"#cfd6e4")}${O(60,100,14,"#1c1c3a")}</svg><span>⚙️ Paramètres</span></button>`;majMenu();
+const mo2=menu.onclick;menu.onclick=e=>{const m=e.target.closest("[data-m]")?.dataset.m;if(m==="echanges"||m==="params"){menu.hidden=true;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed","false"));picking=false;cur=m;if(m==="params")V.params();else if(!ready||!pseudo)view.innerHTML="<h2>Échanges</h2><p>Choisis d’abord un pseudo dans l’onglet Amis (page publiée, connecté).</p>";else X.tr();window.scrollTo(0,0);return}mo2(e)};
+// cartes Full Art et Secrètes (variantes tirées dans les boosters)
+let VAR={};try{VAR=JSON.parse(localStorage.getItem("pmv"))||{}}catch(e){}
+const vsave=()=>{try{localStorage.setItem("pmv",JSON.stringify(VAR))}catch(e){}};
+const card0=card;card=(g,extra="")=>{if(!g.v)return card0(g,extra);const sc=g.v==="sc";return`<div class="c fa${sc?" sc l":g[4]==4?" l":""}" data-r="${g[4]}" style="--r:${sc?"#ffd23f":R[g[4]][1]}">${art(g).replace("<svg ",'<svg preserveAspectRatio="xMidYMid slice" ')}<i class="vh"></i><i class="vt">${sc?"★ SECRÈTE":"FULL ART"}</i><div class="vb"><b>${g[0]}</b><small>${g[3]} · ${g[1]}</small><small>${R[g[4]][0]}${extra}</small></div></div>`};
+const d2=draw;draw=()=>{const g=d2(),r=Math.random(),v=r<.01?"sc":r<.06?"fa":null;if(!v)return g;const c=[...g];c.v=v;const k="vr:"+v+key(g);VAR[k]=(VAR[k]||0)+1;vsave();return c};
+const c9=V.col;V.col=()=>{c9();if(cur!=="col")return;const ks=Object.keys(VAR).filter(k=>k.startsWith("vr:")&&find(k.slice(5))),n=v=>ks.filter(k=>k.startsWith("vr:"+v)).length,d=document.createElement("details");d.open=ks.length>0;d.innerHTML=`<summary><b>✨ Full Art et Secrètes</b></summary><p>Full Art : ${n("fa")}/${G.length} · Secrètes : ${n("sc")}/${G.length}. Elles sortent rarement des boosters.</p><div class="grid">${ks.sort().map(k=>{const c=[...find(k.slice(5))];c.v=k.slice(3,5);return card(c," ×"+VAR[k])}).join("")}</div>`;view.append(d)};
+// bouton Retour
+let hist=[],last=cur,sub=false;
+setInterval(()=>{if(cur!==last){hist.push(last);last=cur;sub=false;if(hist.length>20)hist.shift()}},150);
+view.addEventListener("click",e=>{if(e.target.closest("button,select"))sub=true},true);
+const goTo=p=>{const t=document.querySelector(`nav button[data-v="${p}"]`);menu.hidden=true;if(t)t.click();else menu.querySelector(`[data-m="${p}"]`)?.click()};
+const rb=document.createElement("button");rb.className="menubtn rt";rb.textContent="← Retour";
+rb.onclick=()=>{if(sub){sub=false;(cur==="echanges"?X.tr:cur==="quetes"?V.quetes:V[cur]||V.open)();return}
+ let p;while(hist.length&&!p){const x=hist.pop();if(x!==cur)p=x}
+ if(!p){back.click();return}
+ last=p;goTo(p);last=cur};
+document.body.append(rb);
+// section Admin
+let OWN=false;const b2=bannieres;bannieres=()=>b2()+(OWN?`<button class="bn" data-m="admin" style="--c1:#e0364f;--c2:#2a0a1a"><svg viewBox="0 0 120 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${RAYS}${P("M60 40l40 14v36q0 36-40 56q-40-20-40-56V54Z","#cfd6e4")}${O(60,92,10,"#1c1c3a")}${P("M56 98h8l3 24h-14Z","#1c1c3a")}</svg><span>🛠️ Admin</span></button>`:"");majMenu();
+const mo3=menu.onclick;menu.onclick=e=>{if(e.target.closest("[data-m]")?.dataset.m==="admin"){menu.hidden=true;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed","false"));picking=false;cur="admin";V.admin();window.scrollTo(0,0);return}mo3(e)};
+// propriétaire, effets, pastilles, garantie, décors
+const cheat0=cheat;cheat=false;
+(async()=>{try{const u=await window.claude?.use("user");OWN=!!(await u?.isOwner())}catch(e){}cheat=OWN&&cheat0;majMenu()})();
+SET.sfx??=true;
+const flash=()=>{const d=document.createElement("div");d.className="flash";document.body.append(d);setTimeout(()=>d.remove(),1000);if(!SET.sfx)return;try{const A=new(window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[523,659,784,1047,1319].forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.06,t+i*.09);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.25);o.connect(g).connect(A.destination);o.start(t+i*.09);o.stop(t+i*.09+.26)});setTimeout(()=>A.close(),1200)}catch(e){}};
+try{navigator.vibrate=(...a)=>{if(Array.isArray(a[0])&&a[0].length===3&&a[0][0]===80)flash();return SET.vib&&vb?vb(...a):false}}catch(e){}
+const p9=V.params;V.params=()=>{p9();const r=document.createElement("div");r.className="row";r.innerHTML=`<b>Sons</b><br><button id="sx" aria-pressed="${SET.sfx}">${SET.sfx?"Activés":"Désactivés"}</button>`;view.insertBefore(r,$("rz").closest(".row"));$("sx").onclick=()=>{SET.sfx=!SET.sfx;setSave();V.params()}};
+const setDot=(el,n)=>{if(!el)return;let d=el.querySelector(".dot");if(n){if(!d){d=document.createElement("i");d.className="dot";el.append(d)}d.textContent=n}else d?.remove()};
+setInterval(()=>{const n=me?trades.filter(x=>x.to===me&&x.st==="open").length:0;setDot(back,n);setDot(menu.querySelector('[data-m="echanges"]'),n)},1000);
+let PITY={n:0},dc=0,got3=false;try{PITY.n=+localStorage.getItem("pmpity")||0}catch(e){}
+const tk3=take;take=()=>{const ok=tk3();if(ok){dc=0;got3=false}return ok};
+const d3=draw;draw=()=>{let g=d3();dc++;if(dc===5&&!got3&&!(g[4]>=3)&&PITY.n>=9){const c=G.filter(x=>x[4]>=3);g=rnd(Math.random()<.8?c.filter(x=>x[4]==3):c.filter(x=>x[4]==4))}if(g[4]>=3)got3=true;if(dc===5){PITY.n=got3?0:PITY.n+1;try{localStorage.setItem("pmpity",PITY.n)}catch(e){}}return g};
+const pityTxt=()=>{const p=document.querySelector(".pity");if(p)p.textContent=`🎯 Super rare ou mieux garantie dans ${Math.max(1,10-PITY.n)} booster(s) au plus.`};
+const o9=V.open;V.open=()=>{o9();const p=document.createElement("p");p.className="pity";view.append(p);pityTxt()};setInterval(pityTxt,700);
+const art0=art;art=g=>{const s=art0(g),h=[...g[0]].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7),t=g[3],hs=(d,l,a=0)=>`hsl(${(h+a)%360} ${d}% ${l}%)`,k=/^(Tir|Arène|Infiltration|Battle royale|Exploration)/.test(t)?0:/RPG|Roguelike|Horreur|Action/.test(t)?1:/^(Course|Arcade|Sport)/.test(t)?2:/^(Aventure|Simulation|Bac|Plateforme)/.test(t)?3:4,px=h%2?10:38;let d="";
+ if(k===0)d=`<circle cx="${px}" cy="9" r="5" fill="${hs(70,55)}"/><ellipse cx="${px}" cy="9" rx="9" ry="2" fill="none" stroke="${hs(80,80,30)}" stroke-width=".8" transform="rotate(-20 ${px} 9)"/>`;
+ else if(k===1)d=`<rect x="1" y="3" width="5" height="25" fill="#0008"/><rect x="42" y="3" width="5" height="25" fill="#0008"/><circle cx="3.5" cy="9" r="1.8" fill="#ff9a1f"/><circle cx="44.5" cy="9" r="1.8" fill="#ff9a1f"/><path d="M6 3Q24-4 42 3V6Q24-1 6 6Z" fill="#0007"/>`;
+ else if(k===2)d=Array.from({length:7},(_,i)=>{const q=8+(h*(i+3))%11;return`<rect x="${i*7}" y="${28-q}" width="6" height="${q}" fill="#120a33"/><rect x="${i*7+1}" y="${29-q}" width="1" height="1" fill="#ffe27a"/><rect x="${i*7+3}" y="${31-q}" width="1" height="1" fill="#7af3ff"/>`}).join("");
+ else if(k===3)d=[8,38,44].map((x,i)=>{const n=9+(h+i)%5;return`<path d="M${x} 28l3-${n} 3 ${n}Z" fill="${hs(55,24,100)}"/>`}).join("")+`<ellipse cx="${h%3*8+12}" cy="6" rx="6" ry="2" fill="#fff" opacity=".55"/>`;
+ else d=[[4,6],[40,5],[8,18],[38,19]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="3.4" height="3.4" fill="${hs(80,60,i*50)}" opacity=".75" transform="rotate(${(h+i*30)%45} ${x+1.7} ${y+1.7})"/>`).join("");
+ return s.replace(/<rect x="[\d.]+" y="[\d.]+" width="2\.05"/,m=>d+m)};
+</script>
+<style id="neo">
+:root{--hd:"Press Start 2P",ui-monospace,monospace;--bg:#fff1d6;--ink:#1b1038;--card:#fffaf0;--panel:#fff;--ln:#1b1038;--sh:#1b1038;--pri:#2b6bff;--sec:#ff3d8b;--gold:#ffc21a;--grid:#1b103822;--g1:#ffb347aa;--g2:#ff7ab0aa}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0820;--ink:#f2efff;--card:#17143d;--panel:#1d1950;--ln:#8f7bff;--sh:#04030f;--grid:#ff3d8b77;--g1:#ff3d8b55;--g2:#35f2ff44}}
+:root[data-theme=dark]{--bg:#0a0820;--ink:#f2efff;--card:#17143d;--panel:#1d1950;--ln:#8f7bff;--sh:#04030f;--grid:#ff3d8b77;--g1:#ff3d8b55;--g2:#35f2ff44}
+body::before{background:radial-gradient(60% 40% at 85% 0,var(--g1),#0000),radial-gradient(70% 45% at 0 100%,var(--g2),#0000),var(--bg);background-size:auto}
+body::after{content:"";position:fixed;left:-60%;right:-60%;bottom:0;height:40vh;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,var(--grid) 0 2px,#0000 2px 52px),repeating-linear-gradient(0deg,var(--grid) 0 2px,#0000 2px 40px);transform:perspective(240px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(#0000,#000 75%);mask:linear-gradient(#0000,#000 75%)}
+h1{font:400 clamp(18px,6vw,26px)/1.25 var(--hd);text-transform:uppercase;margin:6px 0 14px;background:linear-gradient(180deg,#fff 0 38%,#ffd84a 38% 64%,var(--sec) 64%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 0 0 #1b1038) drop-shadow(-2px 0 0 #1b1038) drop-shadow(0 2px 0 #1b1038) drop-shadow(0 -2px 0 #1b1038) drop-shadow(0 4px 0 #1b1038) drop-shadow(0 0 14px var(--g1))}
+h2{font:700 19px/1.2 "Chakra Petch",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px;padding-left:10px;border-left:6px solid var(--sec)}
+#coins{font:400 11px/1 var(--hd);padding:9px 14px;background:var(--ink);color:var(--gold);border:3px solid var(--ln);border-radius:999px;box-shadow:0 3px 0 var(--sh)}
+button{font:700 14px "Chakra Petch",system-ui,sans-serif;letter-spacing:.03em;color:var(--ink);background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 82%,var(--pri)));border:3px solid var(--ln);border-radius:12px;box-shadow:0 4px 0 var(--sh)}
+button:disabled{opacity:.5;filter:grayscale(.6)}
+.main{position:relative;overflow:hidden;padding:14px;font-size:16px;text-transform:uppercase;letter-spacing:.08em;color:#fff;text-shadow:0 2px 0 #0006;background:linear-gradient(180deg,#ff8dbd,var(--sec) 50%,#d41a69)}
+.main::after{content:"";position:absolute;inset:0 0 52%;background:linear-gradient(#fff7,#fff0);pointer-events:none}
+input,select{border:3px solid var(--ln);border-radius:12px;background:var(--panel);box-shadow:inset 0 3px 0 #0002}
+.row{background:var(--panel);border:3px solid var(--ln);border-radius:14px;padding:12px;box-shadow:0 4px 0 var(--sh)}
+progress{-webkit-appearance:none;appearance:none;height:16px;border:3px solid var(--ln);border-radius:99px;background:var(--card);overflow:hidden;vertical-align:middle}
+progress::-webkit-progress-bar{background:none}
+progress::-webkit-progress-value{background:repeating-linear-gradient(135deg,#fff4 0 6px,#fff0 6px 12px),linear-gradient(var(--gold),#ff8a1f);border-radius:99px}
+progress::-moz-progress-bar{background:linear-gradient(var(--gold),#ff8a1f)}
+.menubtn{font:400 10px var(--hd);padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);border:3px solid var(--ln);box-shadow:0 3px 0 var(--sh)}
+#bulle{background:var(--ink);color:var(--bg);border:3px solid var(--sec);box-shadow:0 0 22px var(--g1)}
+.rayons [aria-pressed=true],.choix [aria-pressed=true]{background:var(--gold);color:#1b1038}
+#quiz button{text-align:left;padding:14px;font-size:15px}
+#quiz button::before{content:"▸ ";color:var(--sec)}
+.grid{gap:18px 12px}
+/* menu principal */
+#menu{background:radial-gradient(60% 35% at 50% 16%,#ff3d8b66,#0000),radial-gradient(80% 45% at 50% 100%,#35f2ff44,#0000),linear-gradient(#0a0820,#1b0f4a 55%,#0a0820)}
+#menu::before{content:"";position:fixed;left:-60%;right:-60%;bottom:0;height:36vh;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,#ff3d8b88 0 2px,#0000 2px 52px),repeating-linear-gradient(0deg,#ff3d8b88 0 2px,#0000 2px 40px);transform:perspective(240px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(#0000,#000 75%);mask:linear-gradient(#0000,#000 75%)}
+#menu h2{font:400 clamp(24px,8.5vw,36px)/1.3 var(--hd);border:0;padding:0;letter-spacing:0;text-shadow:none;background:linear-gradient(180deg,#fff 0 36%,#ffe27a 36% 62%,#ff3d8b 62%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a0f6b) drop-shadow(0 0 20px #ff3d8bbb)}
+#menu .ban .bn{border-radius:20px;box-shadow:0 0 0 3px var(--c1),0 0 26px 2px color-mix(in srgb,var(--c1) 70%,#0000),0 10px 0 #000a}
+#menu .ban .bn span{font:400 11px/1.6 var(--hd);letter-spacing:0}
+#menu .ban .bn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,#fff6 50%,#fff0 62%) 150% 0/250% 100%;animation:shine 3.6s infinite}
+/* cartes */
+.c.cy,.c.cy.l{--r2:color-mix(in srgb,var(--r) 55%,#fff);padding:8px;border:3px solid var(--r);border-radius:16px;color:#e9e6ff!important;background:linear-gradient(160deg,#2a2370,#120f33 62%)!important;box-shadow:0 0 0 2px #0b0a1f,0 0 18px -2px var(--r),0 10px 18px #0008,inset 0 0 0 2px #0b0a1f}
+.c.cy.l{border-color:transparent;background:linear-gradient(160deg,#2a2370,#120f33 62%) padding-box,conic-gradient(from 200deg,#ffe27a,#ff7ab0,#7af3ff,#a58bff,#ffe27a) border-box!important;box-shadow:0 0 0 2px #0b0a1f,0 0 24px 2px #ffc83288,0 10px 18px #0008}
+.c.cy b{display:block;margin:-2px -2px 6px;padding:6px 8px;border-radius:9px 9px 4px 4px;background:linear-gradient(90deg,var(--r),color-mix(in srgb,var(--r) 35%,#0b0a1f));color:#fff;font-size:12px;line-height:1.15;letter-spacing:.04em;text-shadow:0 1px 0 #0009}
+.c.cy .ty{color:#b9b3ee}
+.c.cy .ty i{color:var(--r2)}
+.c.cy .fr,.c.cy.l .fr{position:relative;margin-top:6px;padding:3px;border-radius:9px;background:linear-gradient(135deg,var(--r2),var(--r) 60%,var(--r2))}
+.c.cy.l .fr{background:linear-gradient(135deg,#fff3a0,#ff9ecb,#8ff3ff,#fff3a0)}
+.c.cy .fr::after{content:"";position:absolute;inset:3px;border-radius:6px;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px),radial-gradient(120% 90% at 50% 40%,#0000 55%,#0008)}
+.c.cy .fr svg.art{filter:saturate(1.35) contrast(1.06)}
+.c.cy em{margin:8px -2px 0;padding:5px 6px;border:0;border-radius:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--r) 70%,#fff),var(--r));color:#0b0a1f;text-shadow:0 1px 0 #fff7;font-size:11px;font-weight:700;letter-spacing:.08em}
+.c.cy .d{margin-top:7px;padding:6px 7px;border:1px solid #ffffff22;border-radius:7px;background:#0b0a1f99;color:#cfcaf5;font-size:11px}
+.c.cy[data-r="3"]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.4;background:linear-gradient(115deg,#0000 30%,#9d7bff 45%,#7af3ff 52%,#0000 66%) 200% 0/250% 100%;animation:shine 4s infinite}
+.clpk:not(.e):not(.l){background:linear-gradient(160deg,#2a2370,#120f33)!important;color:#e9e6ff}
+.clpk svg.art{border:0!important;border-radius:4px}
+.clas{border:3px solid var(--ln);box-shadow:0 8px 0 var(--sh),0 0 24px -4px var(--sec),inset 0 0 0 3px #ffd84a66}
+/* booster, étagère, arènes */
+.pack{filter:drop-shadow(0 0 22px color-mix(in srgb,var(--sec) 65%,#0000));animation:shake .9s,bob 2.4s .9s ease-in-out infinite alternate}
+.pack.tear{animation:tear .45s forwards}
+@keyframes bob{to{transform:translateY(-9px) rotate(1.5deg)}}
+.shelf{border-radius:0;background:linear-gradient(#0000,#0003);border-bottom:10px solid;border-image:linear-gradient(90deg,var(--sec),var(--pri)) 1}
+.arene,.scene{border:3px solid var(--gold);border-radius:18px;background:radial-gradient(70% 50% at 50% 0,#ff3d8b55,#0000),linear-gradient(#1b0f4a,#0a0820);box-shadow:0 0 0 3px #0a0820,0 0 24px -4px var(--sec)}
+.badges span{background:var(--ink);color:var(--gold);border-color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.pack,#menu .ban .bn::after,.c.cy[data-r="3"]::after{animation:none}}
+.menubtn.rt{left:auto;right:12px}
+.c.fa{position:relative;overflow:hidden;aspect-ratio:5/7;min-height:0;padding:0;border:3px solid var(--r);border-radius:16px;color:#fff;background:#0b0a1f!important;box-shadow:0 0 0 2px #0b0a1f,0 0 20px -2px var(--r),0 10px 18px #0008}
+.c.fa svg.art{position:absolute;inset:0;width:100%;height:100%!important;aspect-ratio:auto;border:0;margin:0;border-radius:0;filter:saturate(1.4) contrast(1.08)}
+.c.fa::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0000 55%,#000c),repeating-linear-gradient(0deg,#0000 0 2px,#0002 2px 3px)}
+.c.fa .vh{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color-dodge;opacity:.45;background:linear-gradient(115deg,#0000 25%,#7af3ff 42%,#ff7ab0 50%,#ffe27a 58%,#0000 75%) 200% 0/250% 100%;animation:shine 3.2s infinite}
+.c.fa .vt{position:absolute;z-index:2;top:8px;left:8px;padding:4px 7px;border-radius:6px;background:var(--r);color:#0b0a1f;font:400 8px var(--hd);font-style:normal}
+.c.fa .vb{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:8px 9px 9px;text-align:left}
+.c.fa .vb b{display:block;font-size:14px;line-height:1.1;text-shadow:0 2px 0 #000}
+.c.fa .vb small{display:block;font-size:10px;opacity:.9}
+.c.fa.sc{box-shadow:0 0 0 2px #0b0a1f,0 0 28px 2px #ffd23f99,0 10px 18px #0008}
+.c.fa.sc svg.art{filter:sepia(1) saturate(3) hue-rotate(-12deg) contrast(1.15)}
+.c.fa.sc .vt{background:linear-gradient(90deg,#fff3a0,#ffc21a,#fff3a0)}
+.c.fa.sc .vb b{color:#ffe27a}
+.c.fa.sc .vh{opacity:.75;background-image:linear-gradient(115deg,#0000 20%,#fff 45%,#ffd23f 55%,#0000 80%)}
+@media(prefers-reduced-motion:reduce){.c.fa .vh{animation:none}}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffd23f 25%,#0000 70%);animation:fl2 .9s forwards}
+@keyframes fl2{0%{opacity:0}15%{opacity:.95}to{opacity:0}}
+.dot{position:absolute;top:-8px;right:-8px;z-index:3;min-width:22px;height:22px;border-radius:11px;border:2px solid #fff;background:#ff3d4f;color:#fff;font:700 12px/18px "Chakra Petch",system-ui,sans-serif;font-style:normal;text-align:center}
+.bn .dot{top:8px;right:8px}
+.pity{text-align:center;font-size:13px;margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){.flash{animation-duration:.01s}}
+</style>
+</body></html>
